@@ -1,0 +1,562 @@
+'use strict';
+
+const db = require('../db/pool');
+const notify = require('./notify');
+const { ApiError } = require('../middleware/errors');
+const {
+  ROLES,
+  seesEverything,
+  canCreateComplaints,
+  isQc,
+  isBackOffice,
+  isManagement,
+} = require('../middleware/auth');
+
+/**
+ * Single source of truth for what may happen to a complaint and who may do it.
+ *
+ * Material steps are unreachable when sending_material is false.
+ * MATERIAL_RECEIVED and SOLUTION are recorded as events; the parked statuses
+ * are AWAITING_OBSERVATIONS and AWAITING_BO_RSH_CONFIRM.
+ */
+
+const STATUS = {
+  AWAITING_MATERIAL: 'AWAITING_MATERIAL',
+  MATERIAL_RECEIVED: 'MATERIAL_RECEIVED',
+  AWAITING_OBSERVATIONS: 'AWAITING_OBSERVATIONS',
+  OBSERVATIONS: 'OBSERVATIONS',
+  SOLUTION: 'SOLUTION',
+  AWAITING_BO_RSH_CONFIRM: 'AWAITING_BO_RSH_CONFIRM',
+  AWAITING_CLOSURE: 'AWAITING_CLOSURE',
+  CLOSED: 'CLOSED',
+};
+
+const OPEN_STATUSES = [
+  STATUS.AWAITING_MATERIAL,
+  STATUS.MATERIAL_RECEIVED,
+  STATUS.AWAITING_OBSERVATIONS,
+  STATUS.OBSERVATIONS,
+  STATUS.SOLUTION,
+  STATUS.AWAITING_BO_RSH_CONFIRM,
+  STATUS.AWAITING_CLOSURE,
+];
+
+const STATUS_LABELS = {
+  AWAITING_MATERIAL: 'awaiting material',
+  MATERIAL_RECEIVED: 'material received',
+  AWAITING_OBSERVATIONS: 'awaiting QC observations',
+  OBSERVATIONS: 'awaiting solution',
+  SOLUTION: 'solution recorded',
+  AWAITING_BO_RSH_CONFIRM: 'awaiting Back Office and RSH confirmation',
+  AWAITING_CLOSURE: 'awaiting management closure',
+  CLOSED: 'closed',
+};
+
+function assertCanCreate(user) {
+  if (!canCreateComplaints(user)) {
+    throw ApiError.forbidden('Only an RSH can raise a complaint.');
+  }
+}
+
+function canView(user, complaint) {
+  if (seesEverything(user)) return true;
+  if (user.role === ROLES.QC || user.role === ROLES.BACK_OFFICE) return true;
+  return complaint.created_by === user.id;
+}
+
+async function loadRaw(complaintId) {
+  const row = await db.queryOne(
+    'SELECT * FROM complaints WHERE id = ? AND deleted_at IS NULL',
+    [complaintId]
+  );
+  if (!row) throw ApiError.notFound('That complaint does not exist.');
+  return row;
+}
+
+async function loadVisible(user, complaintId) {
+  const row = await loadRaw(complaintId);
+  if (!canView(user, row)) throw ApiError.notFound('That complaint does not exist.');
+  return row;
+}
+
+async function loadView(complaintId) {
+  return db.queryOne('SELECT * FROM v_complaints WHERE id = ?', [complaintId]);
+}
+
+async function recordEvent(tx, { complaintId, actorId, event, fromStatus = null, toStatus = null, note = null, meta = null }) {
+  await tx.execute(
+    `INSERT INTO complaint_events (complaint_id, actor_id, event, from_status, to_status, note, meta)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [complaintId, actorId, event, fromStatus, toStatus, note, meta ? JSON.stringify(meta) : null]
+  );
+}
+
+async function applyStatusChange(tx, complaintId, expectedStatus, setClause, params) {
+  const result = await tx.execute(
+    `UPDATE complaints SET ${setClause} WHERE id = ? AND status = ? AND deleted_at IS NULL`,
+    [...params, complaintId, expectedStatus]
+  );
+  if (result.affectedRows === 0) {
+    throw ApiError.conflict(
+      'Somebody else updated this complaint a moment ago. Refresh to see the latest state.'
+    );
+  }
+}
+
+async function assertCatalogRow(table, id, field, label) {
+  const row = await db.queryOne(`SELECT id, is_active FROM ${table} WHERE id = ?`, [id]);
+  if (!row) throw ApiError.badRequest(`${label} is not in the catalog.`, { field });
+  if (!row.is_active) throw ApiError.badRequest(`${label} is no longer in use.`, { field });
+  return row;
+}
+
+function availableActions(user, complaint) {
+  const open = complaint.status !== STATUS.CLOSED;
+  const sending = Boolean(complaint.sending_material);
+  const isCreator = complaint.created_by === user.id;
+  const superAdmin = user.role === ROLES.SUPER_ADMIN;
+  const early =
+    complaint.status === STATUS.AWAITING_MATERIAL ||
+    (complaint.status === STATUS.AWAITING_OBSERVATIONS && !sending);
+
+  return {
+    confirmMaterial:
+      open &&
+      sending &&
+      complaint.status === STATUS.AWAITING_MATERIAL &&
+      (isBackOffice(user) || superAdmin),
+    recordObservations:
+      open && complaint.status === STATUS.AWAITING_OBSERVATIONS && (isQc(user) || superAdmin),
+    recordSolution: open && complaint.status === STATUS.OBSERVATIONS && (isQc(user) || superAdmin),
+    confirmAsBackOffice:
+      open &&
+      complaint.status === STATUS.AWAITING_BO_RSH_CONFIRM &&
+      !complaint.bo_confirmed_at &&
+      (isBackOffice(user) || superAdmin),
+    confirmAsRsh:
+      open &&
+      complaint.status === STATUS.AWAITING_BO_RSH_CONFIRM &&
+      !complaint.rsh_confirmed_at &&
+      (isCreator || superAdmin),
+    close: open && complaint.status === STATUS.AWAITING_CLOSURE && (isManagement(user) || superAdmin),
+    setCost: open && (isBackOffice(user) || isManagement(user) || superAdmin),
+    comment: true,
+    attach: open,
+    edit: open && early && (isCreator || superAdmin),
+  };
+}
+
+async function createComplaint(actor, input) {
+  assertCanCreate(actor);
+  await assertCatalogRow('products', input.productId, 'productId', 'Product');
+  await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
+  await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
+
+  const sendingMaterial = Boolean(input.sendingMaterial);
+  const initialStatus = sendingMaterial ? STATUS.AWAITING_MATERIAL : STATUS.AWAITING_OBSERVATIONS;
+
+  const complaintId = await db.transaction(async (tx) => {
+    const id = await tx.insert(
+      `INSERT INTO complaints (
+         created_by, sending_material, status, dealer_name, customer_name, customer_phone, city,
+         product_id, size_id, complaint_type_id, details, suggested_resolution
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        actor.id,
+        sendingMaterial ? 1 : 0,
+        initialStatus,
+        input.dealerName,
+        input.customerName || null,
+        input.customerPhone || null,
+        input.city || null,
+        input.productId,
+        input.sizeId,
+        input.complaintTypeId,
+        input.details,
+        input.suggestedResolution || null,
+      ]
+    );
+
+    await recordEvent(tx, {
+      complaintId: id,
+      actorId: actor.id,
+      event: 'CREATED',
+      toStatus: initialStatus,
+      note: input.details,
+      meta: { sendingMaterial },
+    });
+
+    return id;
+  });
+
+  const created = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.complaintCreated(view || created, actor);
+  return created;
+}
+
+async function confirmMaterial(actor, complaintId, notes) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (!complaint.sending_material) {
+    throw ApiError.conflict('This complaint is not sending material.');
+  }
+  if (complaint.status !== STATUS.AWAITING_MATERIAL) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so material cannot be confirmed.`);
+  }
+  if (!isBackOffice(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only Back Office can confirm that material has arrived.');
+  }
+
+  await db.transaction(async (tx) => {
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.AWAITING_MATERIAL,
+      `status = ?, material_received_at = UTC_TIMESTAMP(), material_received_by = ?, material_notes = ?`,
+      [STATUS.AWAITING_OBSERVATIONS, actor.id, notes || null]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'MATERIAL_RECEIVED',
+      fromStatus: STATUS.AWAITING_MATERIAL,
+      toStatus: STATUS.AWAITING_OBSERVATIONS,
+      note: notes || null,
+    });
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.materialReceived(view || updated, actor);
+  return updated;
+}
+
+async function recordObservations(actor, complaintId, observations) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status !== STATUS.AWAITING_OBSERVATIONS) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so observations cannot be recorded.`);
+  }
+  if (!isQc(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only QC / RD can record observations.');
+  }
+
+  await db.transaction(async (tx) => {
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.AWAITING_OBSERVATIONS,
+      `status = ?, observations = ?, observations_at = UTC_TIMESTAMP(), observations_by = ?`,
+      [STATUS.OBSERVATIONS, observations, actor.id]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'OBSERVATIONS_RECORDED',
+      fromStatus: STATUS.AWAITING_OBSERVATIONS,
+      toStatus: STATUS.OBSERVATIONS,
+      note: observations,
+    });
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.observationsRecorded(view || updated, actor);
+  return updated;
+}
+
+async function recordSolution(actor, complaintId, { solution, improvementNotes }) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status !== STATUS.OBSERVATIONS) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so a solution cannot be recorded yet.`);
+  }
+  if (!isQc(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only QC / RD can record a solution.');
+  }
+
+  await db.transaction(async (tx) => {
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.OBSERVATIONS,
+      `status = ?, solution = ?, improvement_notes = ?, solution_at = UTC_TIMESTAMP(), solution_by = ?`,
+      [STATUS.AWAITING_BO_RSH_CONFIRM, solution, improvementNotes || null, actor.id]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'SOLUTION_RECORDED',
+      fromStatus: STATUS.OBSERVATIONS,
+      toStatus: STATUS.SOLUTION,
+      note: solution,
+      meta: improvementNotes ? { improvementNotes } : null,
+    });
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.solutionRecorded(view || updated, actor);
+  return updated;
+}
+
+async function maybeAdvanceDualConfirm(tx, complaint) {
+  const row = await tx.queryOne(
+    'SELECT bo_confirmed_at, rsh_confirmed_at, status FROM complaints WHERE id = ?',
+    [complaint.id]
+  );
+  if (row.status !== STATUS.AWAITING_BO_RSH_CONFIRM) return false;
+  if (!row.bo_confirmed_at || !row.rsh_confirmed_at) return false;
+
+  await applyStatusChange(
+    tx,
+    complaint.id,
+    STATUS.AWAITING_BO_RSH_CONFIRM,
+    'status = ?',
+    [STATUS.AWAITING_CLOSURE]
+  );
+  return true;
+}
+
+async function confirmAsBackOffice(actor, complaintId, note) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status !== STATUS.AWAITING_BO_RSH_CONFIRM) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so it cannot be confirmed yet.`);
+  }
+  if (complaint.bo_confirmed_at) {
+    throw ApiError.conflict('Back Office has already confirmed this complaint.');
+  }
+  if (!isBackOffice(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only Back Office can give this confirmation.');
+  }
+
+  let advanced = false;
+  await db.transaction(async (tx) => {
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.AWAITING_BO_RSH_CONFIRM,
+      'bo_confirmed_at = UTC_TIMESTAMP(), bo_confirmed_by = ?',
+      [actor.id]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'BO_CONFIRMED',
+      fromStatus: STATUS.AWAITING_BO_RSH_CONFIRM,
+      toStatus: STATUS.AWAITING_BO_RSH_CONFIRM,
+      note: note || null,
+    });
+    advanced = await maybeAdvanceDualConfirm(tx, complaint);
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.dualConfirmProgress(view || updated, actor, 'BACK_OFFICE', advanced);
+  return updated;
+}
+
+async function confirmAsRsh(actor, complaintId, note) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status !== STATUS.AWAITING_BO_RSH_CONFIRM) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so it cannot be confirmed yet.`);
+  }
+  if (complaint.rsh_confirmed_at) {
+    throw ApiError.conflict('The RSH has already confirmed this complaint.');
+  }
+  if (actor.role !== ROLES.SUPER_ADMIN && complaint.created_by !== actor.id) {
+    throw ApiError.forbidden('Only the RSH who raised this complaint can confirm it.');
+  }
+
+  let advanced = false;
+  await db.transaction(async (tx) => {
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.AWAITING_BO_RSH_CONFIRM,
+      'rsh_confirmed_at = UTC_TIMESTAMP(), rsh_confirmed_by = ?',
+      [actor.id]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'RSH_CONFIRMED',
+      fromStatus: STATUS.AWAITING_BO_RSH_CONFIRM,
+      toStatus: STATUS.AWAITING_BO_RSH_CONFIRM,
+      note: note || null,
+    });
+    advanced = await maybeAdvanceDualConfirm(tx, complaint);
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.dualConfirmProgress(view || updated, actor, 'RSH', advanced);
+  return updated;
+}
+
+async function closeComplaint(actor, complaintId, { notes, costAmount }) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status !== STATUS.AWAITING_CLOSURE) {
+    throw ApiError.conflict(`This complaint is ${STATUS_LABELS[complaint.status]}, so it cannot be closed yet.`);
+  }
+  if (!isManagement(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only management can close a complaint.');
+  }
+
+  const cost =
+    costAmount === undefined || costAmount === null ? complaint.cost_amount : costAmount;
+
+  await db.transaction(async (tx) => {
+    const costClause =
+      costAmount === undefined || costAmount === null
+        ? ''
+        : ', cost_amount = ?, cost_updated_at = UTC_TIMESTAMP(), cost_updated_by = ?';
+    const costParams = costAmount === undefined || costAmount === null ? [] : [costAmount, actor.id];
+
+    await applyStatusChange(
+      tx,
+      complaintId,
+      STATUS.AWAITING_CLOSURE,
+      `status = ?, closed_at = UTC_TIMESTAMP(), closed_by = ?, closure_notes = ?${costClause}`,
+      [STATUS.CLOSED, actor.id, notes || null, ...costParams]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'CLOSED',
+      fromStatus: STATUS.AWAITING_CLOSURE,
+      toStatus: STATUS.CLOSED,
+      note: notes || null,
+      meta: cost != null ? { costAmount: Number(cost) } : null,
+    });
+  });
+
+  const updated = await loadRaw(complaintId);
+  const view = await loadView(complaintId);
+  await notify.complaintClosed(view || updated, actor);
+  return updated;
+}
+
+async function setCost(actor, complaintId, costAmount) {
+  const complaint = await loadVisible(actor, complaintId);
+  if (complaint.status === STATUS.CLOSED) {
+    throw ApiError.conflict('A closed complaint cannot have its cost changed here.');
+  }
+  if (!isBackOffice(actor) && !isManagement(actor) && actor.role !== ROLES.SUPER_ADMIN) {
+    throw ApiError.forbidden('Only Back Office or management can enter the cost.');
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.execute(
+      `UPDATE complaints
+          SET cost_amount = ?, cost_updated_at = UTC_TIMESTAMP(), cost_updated_by = ?
+        WHERE id = ? AND deleted_at IS NULL AND status <> 'CLOSED'`,
+      [costAmount, actor.id, complaintId]
+    );
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'COST_UPDATED',
+      fromStatus: complaint.status,
+      toStatus: complaint.status,
+      note: `Cost set to ₹${Number(costAmount).toFixed(2)}`,
+      meta: { costAmount: Number(costAmount) },
+    });
+  });
+
+  return loadRaw(complaintId);
+}
+
+async function comment(actor, complaintId, note) {
+  const complaint = await loadVisible(actor, complaintId);
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'COMMENTED',
+      fromStatus: complaint.status,
+      toStatus: complaint.status,
+      note,
+    });
+  });
+  const view = await loadView(complaintId);
+  await notify.complaintCommented(view || complaint, actor, note);
+  return loadRaw(complaintId);
+}
+
+async function updateDetails(actor, complaintId, input) {
+  const complaint = await loadVisible(actor, complaintId);
+  const actions = availableActions(actor, complaint);
+  if (!actions.edit) {
+    throw ApiError.forbidden('This complaint can no longer be edited.');
+  }
+
+  const updates = [];
+  const params = [];
+  const fields = {
+    dealerName: 'dealer_name',
+    customerName: 'customer_name',
+    customerPhone: 'customer_phone',
+    city: 'city',
+    details: 'details',
+    suggestedResolution: 'suggested_resolution',
+  };
+  for (const [key, column] of Object.entries(fields)) {
+    if (input[key] !== undefined) {
+      updates.push(`${column} = ?`);
+      params.push(input[key]);
+    }
+  }
+  if (input.productId) {
+    await assertCatalogRow('products', input.productId, 'productId', 'Product');
+    updates.push('product_id = ?');
+    params.push(input.productId);
+  }
+  if (input.sizeId) {
+    await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
+    updates.push('size_id = ?');
+    params.push(input.sizeId);
+  }
+  if (input.complaintTypeId) {
+    await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
+    updates.push('complaint_type_id = ?');
+    params.push(input.complaintTypeId);
+  }
+  if (!updates.length) return complaint;
+
+  await db.transaction(async (tx) => {
+    await tx.execute(`UPDATE complaints SET ${updates.join(', ')} WHERE id = ? AND deleted_at IS NULL`, [
+      ...params,
+      complaintId,
+    ]);
+    await recordEvent(tx, {
+      complaintId,
+      actorId: actor.id,
+      event: 'EDITED',
+      fromStatus: complaint.status,
+      toStatus: complaint.status,
+    });
+  });
+
+  return loadRaw(complaintId);
+}
+
+module.exports = {
+  STATUS,
+  OPEN_STATUSES,
+  STATUS_LABELS,
+  canView,
+  loadRaw,
+  loadVisible,
+  loadView,
+  recordEvent,
+  availableActions,
+  createComplaint,
+  confirmMaterial,
+  recordObservations,
+  recordSolution,
+  confirmAsBackOffice,
+  confirmAsRsh,
+  closeComplaint,
+  setCost,
+  comment,
+  updateDetails,
+};

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+logs/
+uploads/
+.DS_Store
+Thumbs.db
+web/dev-dist/
+web/public/icons/*.png
+web/public/apple-touch-icon.png
+# The source artwork is not generated, so it has to be committed.
+!web/public/icons/icon-master.png
