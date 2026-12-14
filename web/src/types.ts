@@ -183,6 +183,8 @@ export interface CatalogItem {
   label?: string;
   sortOrder: number;
   isActive: boolean;
+  /** Present on products: size catalog ids linked for this product. */
+  sizeIds?: number[];
 }
 
 export interface ComplaintListResponse {

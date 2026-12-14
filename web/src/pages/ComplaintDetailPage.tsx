@@ -1,12 +1,13 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
 import { useToast } from '../hooks/useToast';
-import { api } from '../services/api';
+import { ApiError, api } from '../services/api';
 import type { ComplaintEvent } from '../types';
 import { formatDateTime, rupees } from '../services/format';
 import { Banner, ErrorState, Field, SkeletonList, Spinner, StatusBadge } from '../components/Ui';
 import { PaperclipIcon } from '../components/Icons';
+import { ProductCatalogFields } from '../components/ProductCatalogFields';
 
 const EVENT_LABELS: Record<string, string> = {
   CREATED: 'Raised',
@@ -48,7 +49,36 @@ export function ComplaintDetailPage() {
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const products = useAsync(async () => (await api.listCatalog('products')).items, []);
+  const sizes = useAsync(async () => (await api.listCatalog('sizes')).items, []);
+  const types = useAsync(async () => (await api.listCatalog('complaint-types')).items, []);
+
+  const [editDealer, setEditDealer] = useState('');
+  const [editCustomer, setEditCustomer] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editProductId, setEditProductId] = useState('');
+  const [editSizeId, setEditSizeId] = useState('');
+  const [editTypeId, setEditTypeId] = useState('');
+  const [editDetails, setEditDetails] = useState('');
+  const [editResolution, setEditResolution] = useState('');
+  const [editError, setEditError] = useState<{ field?: string; message: string } | null>(null);
+
   const complaint = data?.complaint;
+
+  useEffect(() => {
+    if (!complaint) return;
+    setEditDealer(complaint.dealerName);
+    setEditCustomer(complaint.customerName || '');
+    setEditPhone(complaint.customerPhone || '');
+    setEditCity(complaint.city || '');
+    setEditProductId(String(complaint.product.id));
+    setEditSizeId(String(complaint.size.id));
+    setEditTypeId(String(complaint.complaintType.id));
+    setEditDetails(complaint.details);
+    setEditResolution(complaint.suggestedResolution || '');
+    setEditError(null);
+  }, [complaint]);
 
   async function run(action: () => Promise<unknown>, ok: string) {
     if (busy) return;
@@ -98,6 +128,24 @@ export function ComplaintDetailPage() {
           <div className="row row--between"><span className="text-muted">Open for</span><span>{complaint.daysOpen} day{complaint.daysOpen === 1 ? '' : 's'}</span></div>
           <div className="row row--between"><span className="text-muted">Cost</span><span className="text-bold">{rupees(complaint.costAmount)}</span></div>
         </div>
+        <div className="stack stack--tight text-small" style={{ marginTop: 12 }}>
+          <div className="row row--between">
+            <span className="text-muted">Product code</span>
+            <span className="text-bold">{complaint.product.code}</span>
+          </div>
+          <div className="row row--between">
+            <span className="text-muted">Product name</span>
+            <span>{complaint.product.name}</span>
+          </div>
+          <div className="row row--between">
+            <span className="text-muted">Size</span>
+            <span>{complaint.size.label}</span>
+          </div>
+          <div className="row row--between">
+            <span className="text-muted">Type</span>
+            <span>{complaint.complaintType.name}</span>
+          </div>
+        </div>
         <p style={{ whiteSpace: 'pre-wrap', marginTop: 14 }}>{complaint.details}</p>
         {complaint.suggestedResolution && (
           <p className="text-small" style={{ marginTop: 8 }}>
@@ -106,6 +154,82 @@ export function ComplaintDetailPage() {
           </p>
         )}
       </div>
+
+      {actions?.edit && (
+        <form
+          className="card stack"
+          style={{ marginBottom: 16 }}
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            if (busy) return;
+            setBusy(true);
+            setEditError(null);
+            void (async () => {
+              try {
+                await api.updateComplaint(complaintId, {
+                  dealerName: editDealer.trim(),
+                  customerName: editCustomer.trim() || null,
+                  customerPhone: editPhone.trim() || null,
+                  city: editCity.trim() || null,
+                  productId: Number(editProductId),
+                  sizeId: Number(editSizeId),
+                  complaintTypeId: Number(editTypeId),
+                  details: editDetails.trim(),
+                  suggestedResolution: editResolution.trim() || null,
+                });
+                showToast('Complaint updated.', 'success');
+                await reload();
+              } catch (caught) {
+                if (caught instanceof ApiError) {
+                  setEditError({ field: caught.field, message: caught.message });
+                  if (!caught.field) showError(caught);
+                } else showError(caught);
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        >
+          <h2 className="section-title">Edit complaint</h2>
+          {editError && !editError.field && (
+            <div className="banner banner--danger">{editError.message}</div>
+          )}
+          <Field label="Dealer" error={editError?.field === 'dealerName' ? editError.message : undefined}>
+            <input className="input" required value={editDealer} onChange={(e) => setEditDealer(e.target.value)} />
+          </Field>
+          <Field label="Customer">
+            <input className="input" value={editCustomer} onChange={(e) => setEditCustomer(e.target.value)} />
+          </Field>
+          <Field label="Customer phone">
+            <input className="input" inputMode="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+          </Field>
+          <Field label="City">
+            <input className="input" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
+          </Field>
+          <ProductCatalogFields
+            products={products.data || []}
+            sizes={sizes.data || []}
+            types={types.data || []}
+            productId={editProductId}
+            sizeId={editSizeId}
+            complaintTypeId={editTypeId}
+            onProductChange={setEditProductId}
+            onSizeChange={setEditSizeId}
+            onTypeChange={setEditTypeId}
+            fieldError={editError}
+            disabled={busy}
+          />
+          <Field label="Details" error={editError?.field === 'details' ? editError.message : undefined}>
+            <textarea className="input" rows={4} required value={editDetails} onChange={(e) => setEditDetails(e.target.value)} />
+          </Field>
+          <Field label="Suggested resolution">
+            <textarea className="input" rows={3} value={editResolution} onChange={(e) => setEditResolution(e.target.value)} />
+          </Field>
+          <button type="submit" className="button button--primary" disabled={busy}>
+            {busy ? <Spinner dark /> : 'Save changes'}
+          </button>
+        </form>
+      )}
 
       <section className="card" style={{ marginBottom: 16 }}>
         <h2 className="section-title">Pipeline</h2>

@@ -55,7 +55,8 @@ nano .env    # set NODE_ENV=production, APP_URL, DB_PASSWORD, JWT_SECRET, both V
 ```bash
 cd /var/www/kartar-complaints/server
 npm run migrate
-npm run seed        # prints the first super administrator's password — save it
+npm run seed           # prints the first super administrator's password — save it
+npm run seed:products  # loads the KVPL product / size catalog
 ```
 
 **e. Web server and TLS**
@@ -373,7 +374,29 @@ If the certificate ever expires, the app stops working entirely on phones — se
 
 ---
 
-## 13. Trying things out safely
+## 13. Refresh the product / size catalog
+
+After deploy (or whenever Manraj sends a newer KVPL Excel list):
+
+**Option A — bundled JSON (usual path after a code deploy)**
+
+```bash
+cd /var/www/kartar-complaints/server
+npm run seed:products
+```
+
+Or in the app: **Catalogs → Load bundled KVPL catalog** (super admin).
+
+**Option B — upload a newer Excel file**
+
+In the app: **Catalogs → Upload Excel product list**, and choose the `.xlsx`.
+The server strips trailing sizes from item names, upserts products/sizes, and
+rebuilds which sizes belong to which product. Old product codes missing from
+the file are hidden (`is_active = 0`) but kept for historical complaints.
+
+---
+
+## 14. Trying things out safely
 
 To load demo people and around forty realistic tasks into a **test** database:
 
@@ -392,7 +415,7 @@ It refuses to run against a production database unless you pass `--force`. Do no
 
 ---
 
-## 14. Questions people ask
+## 15. Questions people ask
 
 **"I marked it complete but it still shows pending."**
 That is intended. Marking complete sends it to the administrator who created the task; it closes only when they confirm. Until then it sits in their *Awaiting your confirmation* list.

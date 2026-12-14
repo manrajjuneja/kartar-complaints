@@ -110,6 +110,11 @@ async function assertCatalogRow(table, id, field, label) {
   return row;
 }
 
+async function assertProductSizePair(productId, sizeId) {
+  const { assertProductSize } = require('./productCatalog');
+  await assertProductSize(productId, sizeId);
+}
+
 function availableActions(user, complaint) {
   const open = complaint.status !== STATUS.CLOSED;
   const sending = Boolean(complaint.sending_material);
@@ -150,6 +155,7 @@ async function createComplaint(actor, input) {
   assertCanCreate(actor);
   await assertCatalogRow('products', input.productId, 'productId', 'Product');
   await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
+  await assertProductSizePair(input.productId, input.sizeId);
   await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
 
   const sendingMaterial = Boolean(input.sendingMaterial);
@@ -520,6 +526,13 @@ async function updateDetails(actor, complaintId, input) {
     updates.push('complaint_type_id = ?');
     params.push(input.complaintTypeId);
   }
+
+  const nextProductId = input.productId || complaint.product_id;
+  const nextSizeId = input.sizeId || complaint.size_id;
+  if (input.productId || input.sizeId) {
+    await assertProductSizePair(nextProductId, nextSizeId);
+  }
+
   if (!updates.length) return complaint;
 
   await db.transaction(async (tx) => {

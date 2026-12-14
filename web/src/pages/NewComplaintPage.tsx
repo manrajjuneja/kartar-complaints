@@ -4,6 +4,7 @@ import { useAsync } from '../hooks/useAsync';
 import { useToast } from '../hooks/useToast';
 import { ApiError, api } from '../services/api';
 import { Field, Spinner } from '../components/Ui';
+import { ProductCatalogFields } from '../components/ProductCatalogFields';
 
 export function NewComplaintPage() {
   const navigate = useNavigate();
@@ -28,6 +29,18 @@ export function NewComplaintPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (!productId) {
+      setFieldError({ field: 'productId', message: 'Select a product code or name.' });
+      return;
+    }
+    if (!sizeId) {
+      setFieldError({ field: 'sizeId', message: 'Select a size for this product.' });
+      return;
+    }
+    if (!complaintTypeId) {
+      setFieldError({ field: 'complaintTypeId', message: 'Select a complaint type.' });
+      return;
+    }
     setBusy(true);
     setFieldError(null);
     try {
@@ -88,36 +101,19 @@ export function NewComplaintPage() {
         <input id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)} />
       </Field>
 
-      <Field label="Product" htmlFor="product" error={fieldError?.field === 'productId' ? fieldError.message : undefined}>
-        <select id="product" className="input" required value={productId} onChange={(e) => setProductId(e.target.value)}>
-          <option value="">Select product</option>
-          {(products.data || []).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.code} — {item.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Size" htmlFor="size" error={fieldError?.field === 'sizeId' ? fieldError.message : undefined}>
-        <select id="size" className="input" required value={sizeId} onChange={(e) => setSizeId(e.target.value)}>
-          <option value="">Select size</option>
-          {(sizes.data || []).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Type of complaint" htmlFor="type" error={fieldError?.field === 'complaintTypeId' ? fieldError.message : undefined}>
-        <select id="type" className="input" required value={complaintTypeId} onChange={(e) => setComplaintTypeId(e.target.value)}>
-          <option value="">Select type</option>
-          {(types.data || []).map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <ProductCatalogFields
+        products={products.data || []}
+        sizes={sizes.data || []}
+        types={types.data || []}
+        productId={productId}
+        sizeId={sizeId}
+        complaintTypeId={complaintTypeId}
+        onProductChange={setProductId}
+        onSizeChange={setSizeId}
+        onTypeChange={setComplaintTypeId}
+        fieldError={fieldError}
+        disabled={busy}
+      />
 
       <Field label="Details of complaint" htmlFor="details" error={fieldError?.field === 'details' ? fieldError.message : undefined}>
         <textarea id="details" className="input" rows={4} required value={details} onChange={(e) => setDetails(e.target.value)} />

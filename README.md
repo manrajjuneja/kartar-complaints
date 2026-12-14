@@ -92,10 +92,13 @@ npm run vapid
 ```bash
 npm run migrate
 npm run seed
+npm run seed:products
 ```
 
-The seed prints the password for the first `SUPER_ADMIN`. Optional demo people
-and complaints:
+The seed prints the password for the first `SUPER_ADMIN`. `seed:products` loads
+the KVPL product/size catalog (from `server/db/data/product-catalog.json`).
+
+Optional demo people and complaints:
 
 ```bash
 npm run seed:demo

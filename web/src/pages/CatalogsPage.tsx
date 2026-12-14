@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useAsync } from '../hooks/useAsync';
 import { useToast } from '../hooks/useToast';
 import { api } from '../services/api';
@@ -57,7 +57,11 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
         {(list.data || []).map((item) => (
           <div key={item.id} className="row row--between">
             <span className={item.isActive ? '' : 'text-muted'}>
-              {item.code ? `${item.code} — ${item.name}` : item.label || item.name}
+              {item.code
+                ? `${item.code} — ${item.name}${
+                    item.sizeIds?.length ? ` (${item.sizeIds.length} sizes)` : ''
+                  }`
+                : item.label || item.name}
             </span>
             <button type="button" className="button button--ghost button--small" onClick={() => void toggle(item)}>
               {item.isActive ? 'Hide' : 'Show'}
@@ -94,15 +98,90 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
   );
 }
 
+function ProductCatalogImport({ onImported }: { onImported: () => void }) {
+  const { showToast, showError } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function importBundled() {
+    setBusy(true);
+    try {
+      const result = await api.importBundledProductCatalog();
+      showToast(
+        `Loaded ${result.summary.productCount || result.summary.productsUpserted} products from ${result.source}.`,
+        'success'
+      );
+      onImported();
+    } catch (caught) {
+      showError(caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onFile(file: File) {
+    setBusy(true);
+    try {
+      const result = await api.importProductCatalogExcel(file);
+      showToast(
+        `Imported ${result.summary.productCount || result.summary.productsUpserted} products from ${result.source}.`,
+        'success'
+      );
+      onImported();
+    } catch (caught) {
+      showError(caught);
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }
+
+  return (
+    <section className="card" style={{ marginBottom: 16 }}>
+      <h2 className="section-title">KVPL product list</h2>
+      <p className="text-muted text-small" style={{ marginBottom: 12 }}>
+        Reload the bundled spreadsheet-derived catalog, or upload a newer Excel export. Sizes are
+        stripped from product names and linked per product.
+      </p>
+      <div className="stack">
+        <button type="button" className="button button--primary" disabled={busy} onClick={() => void importBundled()}>
+          Load bundled KVPL catalog
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void onFile(file);
+          }}
+        />
+        <button
+          type="button"
+          className="button button--secondary"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          Upload Excel product list
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function CatalogsPage() {
+  const [reloadKey, setReloadKey] = useState(0);
+
   return (
     <>
       <p className="text-muted text-small" style={{ marginBottom: 16 }}>
         These lists drive the raise-complaint form and later product analysis.
       </p>
-      <CatalogGroup kind="products" title="Products" />
-      <CatalogGroup kind="sizes" title="Sizes" />
-      <CatalogGroup kind="complaint-types" title="Complaint types" />
+      <ProductCatalogImport onImported={() => setReloadKey((value) => value + 1)} />
+      <CatalogGroup key={`products-${reloadKey}`} kind="products" title="Products" />
+      <CatalogGroup key={`sizes-${reloadKey}`} kind="sizes" title="Sizes" />
+      <CatalogGroup key={`types-${reloadKey}`} kind="complaint-types" title="Complaint types" />
     </>
   );
 }

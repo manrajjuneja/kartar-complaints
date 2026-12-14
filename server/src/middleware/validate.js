@@ -139,6 +139,26 @@ const V = {
     };
   },
 
+  /** JSON array body field. Items are left as-is unless itemValidator is set. */
+  array(options = {}) {
+    return (value, field) => {
+      if (isMissing(value)) {
+        if (options.required) fail(field, `${options.label || field} is required.`);
+        return options.default !== undefined ? options.default : null;
+      }
+      if (!Array.isArray(value)) {
+        fail(field, `${options.label || field} must be a list.`);
+      }
+      if (options.max && value.length > options.max) {
+        fail(field, `${options.label || field} accepts at most ${options.max} values.`);
+      }
+      if (options.item) {
+        return value.map((item, index) => options.item(item, `${field}[${index}]`));
+      }
+      return value;
+    };
+  },
+
   money(options = {}) {
     return (value, field) => {
       if (isMissing(value)) {

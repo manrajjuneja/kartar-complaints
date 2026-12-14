@@ -10,6 +10,7 @@
     "migrate": "npm --prefix server run migrate",
     "seed": "npm --prefix server run seed",
     "seed:demo": "npm --prefix server run seed:demo",
+    "seed:products": "npm --prefix server run seed:products",
     "vapid": "npm --prefix server run vapid",
     "build": "npm --prefix web run build",
     "start": "npm --prefix server start"

@@ -286,8 +286,14 @@ export const api = {
     request<{ department: Department }>(`/departments/${id}`, { method: 'PATCH', body: { name } }),
   deleteDepartment: (id: number) => request<void>(`/departments/${id}`, { method: 'DELETE' }),
 
-  listCatalog: (kind: 'products' | 'sizes' | 'complaint-types', includeInactive = false) =>
-    request<{ items: CatalogItem[] }>(`/catalogs/${kind}${buildQuery({ includeInactive })}`),
+  listCatalog: (
+    kind: 'products' | 'sizes' | 'complaint-types',
+    includeInactive = false,
+    productId?: number
+  ) =>
+    request<{ items: CatalogItem[] }>(
+      `/catalogs/${kind}${buildQuery({ includeInactive, productId })}`
+    ),
   createCatalogItem: (kind: 'products' | 'sizes' | 'complaint-types', body: Record<string, unknown>) =>
     request<{ item: CatalogItem }>(`/catalogs/${kind}`, { method: 'POST', body }),
   updateCatalogItem: (
@@ -295,6 +301,19 @@ export const api = {
     id: number,
     body: Record<string, unknown>
   ) => request<{ item: CatalogItem }>(`/catalogs/${kind}/${id}`, { method: 'PATCH', body }),
+  importBundledProductCatalog: () =>
+    request<{ ok: boolean; summary: Record<string, number>; source: string }>(
+      '/catalogs/products/import-bundled',
+      { method: 'POST' }
+    ),
+  importProductCatalogExcel: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<{ ok: boolean; summary: Record<string, number>; source: string }>(
+      '/catalogs/products/import-excel',
+      { method: 'POST', formData: form }
+    );
+  },
 
   // --- Notifications ------------------------------------------------------
   listNotifications: (unreadOnly = false) =>
