@@ -4,11 +4,11 @@ import { Field } from './Ui';
 import { TypeaheadSelect } from './TypeaheadSelect';
 
 function dealerMeta(item: CatalogItem) {
-  return [item.station, item.state, item.smName].filter(Boolean).join(' · ');
+  return [item.station, item.state].filter(Boolean).join(' · ');
 }
 
 function dealerSearchText(item: CatalogItem) {
-  return [item.name, item.station, item.state, item.rsh, item.smName].filter(Boolean).join(' ');
+  return [item.name, item.station, item.state].filter(Boolean).join(' ');
 }
 
 /**
