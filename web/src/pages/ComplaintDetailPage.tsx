@@ -8,6 +8,11 @@ import { formatDateTime, rupees } from '../services/format';
 import { Banner, ErrorState, Field, SkeletonList, Spinner, StatusBadge } from '../components/Ui';
 import { PaperclipIcon } from '../components/Icons';
 import { ProductCatalogFields } from '../components/ProductCatalogFields';
+import {
+  DealerTypeahead,
+  findDealerIdByName,
+  resolveDealerName,
+} from '../components/DealerTypeahead';
 
 const EVENT_LABELS: Record<string, string> = {
   CREATED: 'Raised',
@@ -52,8 +57,10 @@ export function ComplaintDetailPage() {
   const products = useAsync(async () => (await api.listCatalog('products')).items, []);
   const sizes = useAsync(async () => (await api.listCatalog('sizes')).items, []);
   const types = useAsync(async () => (await api.listCatalog('complaint-types')).items, []);
+  const dealers = useAsync(async () => (await api.listCatalog('dealers')).items, []);
 
-  const [editDealer, setEditDealer] = useState('');
+  const [editDealerId, setEditDealerId] = useState('');
+  const [editOrphanDealer, setEditOrphanDealer] = useState('');
   const [editCustomer, setEditCustomer] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -68,7 +75,6 @@ export function ComplaintDetailPage() {
 
   useEffect(() => {
     if (!complaint) return;
-    setEditDealer(complaint.dealerName);
     setEditCustomer(complaint.customerName || '');
     setEditPhone(complaint.customerPhone || '');
     setEditCity(complaint.city || '');
@@ -79,6 +85,13 @@ export function ComplaintDetailPage() {
     setEditResolution(complaint.suggestedResolution || '');
     setEditError(null);
   }, [complaint]);
+
+  useEffect(() => {
+    if (!complaint) return;
+    const matchedId = findDealerIdByName(dealers.data || [], complaint.dealerName);
+    setEditDealerId(matchedId);
+    setEditOrphanDealer(matchedId ? '' : complaint.dealerName);
+  }, [complaint, dealers.data]);
 
   async function run(action: () => Promise<unknown>, ok: string) {
     if (busy) return;
@@ -166,8 +179,18 @@ export function ComplaintDetailPage() {
             setEditError(null);
             void (async () => {
               try {
+                const dealerName = resolveDealerName(
+                  dealers.data || [],
+                  editDealerId,
+                  editOrphanDealer
+                );
+                if (!dealerName) {
+                  setEditError({ field: 'dealerName', message: 'Select a dealer from the list.' });
+                  setBusy(false);
+                  return;
+                }
                 await api.updateComplaint(complaintId, {
-                  dealerName: editDealer.trim(),
+                  dealerName,
                   customerName: editCustomer.trim() || null,
                   customerPhone: editPhone.trim() || null,
                   city: editCity.trim() || null,
@@ -194,9 +217,17 @@ export function ComplaintDetailPage() {
           {editError && !editError.field && (
             <div className="banner banner--danger">{editError.message}</div>
           )}
-          <Field label="Dealer" error={editError?.field === 'dealerName' ? editError.message : undefined}>
-            <input className="input" required value={editDealer} onChange={(e) => setEditDealer(e.target.value)} />
-          </Field>
+          <DealerTypeahead
+            dealers={dealers.data || []}
+            dealerId={editDealerId}
+            onDealerChange={(id) => {
+              setEditDealerId(id);
+              if (id) setEditOrphanDealer('');
+            }}
+            fieldError={editError}
+            disabled={busy}
+            orphanName={editOrphanDealer}
+          />
           <Field label="Customer">
             <input className="input" value={editCustomer} onChange={(e) => setEditCustomer(e.target.value)} />
           </Field>

@@ -5,6 +5,7 @@ import { useToast } from '../hooks/useToast';
 import { ApiError, api } from '../services/api';
 import { Field, Spinner } from '../components/Ui';
 import { ProductCatalogFields } from '../components/ProductCatalogFields';
+import { DealerTypeahead, resolveDealerName } from '../components/DealerTypeahead';
 
 export function NewComplaintPage() {
   const navigate = useNavigate();
@@ -12,9 +13,10 @@ export function NewComplaintPage() {
   const products = useAsync(async () => (await api.listCatalog('products')).items, []);
   const sizes = useAsync(async () => (await api.listCatalog('sizes')).items, []);
   const types = useAsync(async () => (await api.listCatalog('complaint-types')).items, []);
+  const dealers = useAsync(async () => (await api.listCatalog('dealers')).items, []);
 
   const [sendingMaterial, setSendingMaterial] = useState<'yes' | 'no' | ''>('');
-  const [dealerName, setDealerName] = useState('');
+  const [dealerId, setDealerId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [city, setCity] = useState('');
@@ -29,6 +31,11 @@ export function NewComplaintPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    const dealerName = resolveDealerName(dealers.data || [], dealerId);
+    if (!dealerName) {
+      setFieldError({ field: 'dealerName', message: 'Select a dealer from the list.' });
+      return;
+    }
     if (!productId) {
       setFieldError({ field: 'productId', message: 'Select a product code or name.' });
       return;
@@ -46,7 +53,7 @@ export function NewComplaintPage() {
     try {
       const { complaint } = await api.createComplaint({
         sendingMaterial: sendingMaterial === 'yes',
-        dealerName: dealerName.trim(),
+        dealerName,
         customerName: customerName.trim() || null,
         customerPhone: customerPhone.trim() || null,
         city: city.trim() || null,
@@ -88,9 +95,13 @@ export function NewComplaintPage() {
         </select>
       </Field>
 
-      <Field label="Dealer" htmlFor="dealer" error={fieldError?.field === 'dealerName' ? fieldError.message : undefined}>
-        <input id="dealer" className="input" required value={dealerName} onChange={(e) => setDealerName(e.target.value)} />
-      </Field>
+      <DealerTypeahead
+        dealers={dealers.data || []}
+        dealerId={dealerId}
+        onDealerChange={setDealerId}
+        fieldError={fieldError}
+        disabled={busy}
+      />
       <Field label="Customer" htmlFor="customer">
         <input id="customer" className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
       </Field>

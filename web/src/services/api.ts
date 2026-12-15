@@ -287,17 +287,19 @@ export const api = {
   deleteDepartment: (id: number) => request<void>(`/departments/${id}`, { method: 'DELETE' }),
 
   listCatalog: (
-    kind: 'products' | 'sizes' | 'complaint-types',
+    kind: 'products' | 'sizes' | 'complaint-types' | 'dealers',
     includeInactive = false,
     productId?: number
   ) =>
     request<{ items: CatalogItem[] }>(
       `/catalogs/${kind}${buildQuery({ includeInactive, productId })}`
     ),
-  createCatalogItem: (kind: 'products' | 'sizes' | 'complaint-types', body: Record<string, unknown>) =>
-    request<{ item: CatalogItem }>(`/catalogs/${kind}`, { method: 'POST', body }),
+  createCatalogItem: (
+    kind: 'products' | 'sizes' | 'complaint-types' | 'dealers',
+    body: Record<string, unknown>
+  ) => request<{ item: CatalogItem }>(`/catalogs/${kind}`, { method: 'POST', body }),
   updateCatalogItem: (
-    kind: 'products' | 'sizes' | 'complaint-types',
+    kind: 'products' | 'sizes' | 'complaint-types' | 'dealers',
     id: number,
     body: Record<string, unknown>
   ) => request<{ item: CatalogItem }>(`/catalogs/${kind}/${id}`, { method: 'PATCH', body }),
@@ -311,6 +313,19 @@ export const api = {
     form.append('file', file);
     return request<{ ok: boolean; summary: Record<string, number>; source: string }>(
       '/catalogs/products/import-excel',
+      { method: 'POST', formData: form }
+    );
+  },
+  importBundledDealerCatalog: () =>
+    request<{ ok: boolean; summary: Record<string, number>; source: string }>(
+      '/catalogs/dealers/import-bundled',
+      { method: 'POST' }
+    ),
+  importDealerCatalogExcel: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request<{ ok: boolean; summary: Record<string, number>; source: string }>(
+      '/catalogs/dealers/import-excel',
       { method: 'POST', formData: form }
     );
   },

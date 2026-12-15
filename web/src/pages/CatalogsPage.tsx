@@ -5,7 +5,7 @@ import { api } from '../services/api';
 import type { CatalogItem } from '../types';
 import { ErrorState, Field, SkeletonList } from '../components/Ui';
 
-type Kind = 'products' | 'sizes' | 'complaint-types';
+type Kind = 'products' | 'sizes' | 'complaint-types' | 'dealers';
 
 function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
   const { showToast, showError } = useToast();
@@ -13,6 +13,10 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [label, setLabel] = useState('');
+  const [state, setState] = useState('');
+  const [station, setStation] = useState('');
+  const [rsh, setRsh] = useState('');
+  const [smName, setSmName] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function add(event: FormEvent) {
@@ -24,12 +28,18 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
           ? { code, name }
           : kind === 'sizes'
             ? { label }
-            : { name };
+            : kind === 'dealers'
+              ? { name, state, station, rsh, smName }
+              : { name };
       await api.createCatalogItem(kind, body);
       showToast('Added.', 'success');
       setCode('');
       setName('');
       setLabel('');
+      setState('');
+      setStation('');
+      setRsh('');
+      setSmName('');
       await list.reload();
     } catch (caught) {
       showError(caught);
@@ -64,7 +74,13 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
                 ? `${item.code} — ${item.name}${
                     item.sizeIds?.length ? ` (${item.sizeIds.length} sizes)` : ''
                   }`
-                : item.label || item.name}
+                : kind === 'dealers'
+                  ? `${item.name}${
+                      item.station || item.state
+                        ? ` — ${[item.station, item.state].filter(Boolean).join(', ')}`
+                        : ''
+                    }`
+                  : item.label || item.name}
             </span>
             <button
               type="button"
@@ -97,6 +113,25 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
           <Field label="Type">
             <input className="input" required value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
+        )}
+        {kind === 'dealers' && (
+          <>
+            <Field label="Dealer name">
+              <input className="input" required value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label="Station">
+              <input className="input" value={station} onChange={(e) => setStation(e.target.value)} />
+            </Field>
+            <Field label="State">
+              <input className="input" value={state} onChange={(e) => setState(e.target.value)} />
+            </Field>
+            <Field label="RSH">
+              <input className="input" value={rsh} onChange={(e) => setRsh(e.target.value)} />
+            </Field>
+            <Field label="SM name">
+              <input className="input" value={smName} onChange={(e) => setSmName(e.target.value)} />
+            </Field>
+          </>
         )}
         <button type="submit" className="button button--secondary" disabled={busy}>
           Add
@@ -178,17 +213,92 @@ function ProductCatalogImport({ onImported }: { onImported: () => void }) {
   );
 }
 
+function DealerCatalogImport({ onImported }: { onImported: () => void }) {
+  const { showToast, showError } = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function importBundled() {
+    setBusy(true);
+    try {
+      const result = await api.importBundledDealerCatalog();
+      showToast(
+        `Loaded ${result.summary.dealerCount || result.summary.dealersUpserted} dealers from ${result.source}.`,
+        'success'
+      );
+      onImported();
+    } catch (caught) {
+      showError(caught);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onFile(file: File) {
+    setBusy(true);
+    try {
+      const result = await api.importDealerCatalogExcel(file);
+      showToast(
+        `Imported ${result.summary.dealerCount || result.summary.dealersUpserted} dealers from ${result.source}.`,
+        'success'
+      );
+      onImported();
+    } catch (caught) {
+      showError(caught);
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }
+
+  return (
+    <section className="card card--padded" style={{ marginBottom: 16 }}>
+      <h2 className="section-title">KVPL dealer list</h2>
+      <p className="text-muted text-small" style={{ marginBottom: 12 }}>
+        Reload the bundled dealer catalog, or upload a newer Excel export. Dealers power the
+        typeahead on raise/edit complaint.
+      </p>
+      <div className="stack">
+        <button type="button" className="button button--primary" disabled={busy} onClick={() => void importBundled()}>
+          Load bundled KVPL dealers
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void onFile(file);
+          }}
+        />
+        <button
+          type="button"
+          className="button button--secondary"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          Upload Excel dealer list
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function CatalogsPage() {
   const [reloadKey, setReloadKey] = useState(0);
+  const bump = () => setReloadKey((value) => value + 1);
 
   return (
     <>
       <p className="text-muted text-small" style={{ marginBottom: 16 }}>
         These lists drive the raise-complaint form and later product analysis.
       </p>
-      <ProductCatalogImport onImported={() => setReloadKey((value) => value + 1)} />
+      <ProductCatalogImport onImported={bump} />
+      <DealerCatalogImport onImported={bump} />
       <CatalogGroup key={`products-${reloadKey}`} kind="products" title="Products" />
       <CatalogGroup key={`sizes-${reloadKey}`} kind="sizes" title="Sizes" />
+      <CatalogGroup key={`dealers-${reloadKey}`} kind="dealers" title="Dealers" />
       <CatalogGroup key={`types-${reloadKey}`} kind="complaint-types" title="Complaint types" />
     </>
   );

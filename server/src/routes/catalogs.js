@@ -7,6 +7,7 @@ const { ApiError, asyncHandler } = require('../middleware/errors');
 const { V, validate } = require('../middleware/validate');
 const { requireAdmin } = require('../middleware/auth');
 const productCatalog = require('../services/productCatalog');
+const dealerCatalog = require('../services/dealerCatalog');
 
 const router = express.Router();
 
@@ -31,6 +32,11 @@ const TABLES = {
     columns: ['name'],
     order: 'sort_order ASC, name ASC',
   },
+  dealers: {
+    table: 'dealers',
+    columns: ['name', 'state', 'station', 'rsh', 'sm_name'],
+    order: 'sort_order ASC, name ASC, station ASC',
+  },
 };
 
 function shape(kind, row, sizeIds) {
@@ -48,6 +54,18 @@ function shape(kind, row, sizeIds) {
     return {
       id: row.id,
       label: row.label,
+      sortOrder: Number(row.sort_order),
+      isActive: Boolean(row.is_active),
+    };
+  }
+  if (kind === 'dealers') {
+    return {
+      id: row.id,
+      name: row.name,
+      state: row.state || '',
+      station: row.station || '',
+      rsh: row.rsh || '',
+      smName: row.sm_name || '',
       sortOrder: Number(row.sort_order),
       isActive: Boolean(row.is_active),
     };
@@ -106,10 +124,38 @@ router.post(
   })
 );
 
+router.post(
+  '/dealers/import-bundled',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const catalog = dealerCatalog.loadBundledCatalog();
+    const summary = await dealerCatalog.importCatalog(catalog, { deactivateMissing: true });
+    res.json({ ok: true, summary, source: catalog.source || 'dealer-catalog.json' });
+  })
+);
+
+router.post(
+  '/dealers/import-excel',
+  requireAdmin,
+  upload.single('file'),
+  asyncHandler(async (req, res) => {
+    if (!req.file?.buffer?.length) {
+      throw ApiError.badRequest('Upload an .xlsx dealer list.', { field: 'file' });
+    }
+    const name = (req.file.originalname || '').toLowerCase();
+    if (!name.endsWith('.xlsx') && !name.endsWith('.xls')) {
+      throw ApiError.badRequest('File must be an Excel workbook (.xlsx).', { field: 'file' });
+    }
+    const catalog = dealerCatalog.parseExcelBuffer(req.file.buffer);
+    const summary = await dealerCatalog.importCatalog(catalog, { deactivateMissing: true });
+    res.status(201).json({ ok: true, summary, source: req.file.originalname });
+  })
+);
+
 router.get(
   '/:kind',
   validate({
-    params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES'], { required: true }) },
+    params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES', 'DEALERS'], { required: true }) },
     query: {
       includeInactive: V.bool({ default: false }),
       productId: V.id({ label: 'Product' }),
@@ -156,11 +202,15 @@ router.post(
   '/:kind',
   requireAdmin,
   validate({
-    params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES'], { required: true }) },
+    params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES', 'DEALERS'], { required: true }) },
     body: {
       code: V.string({ max: 40, label: 'Code' }),
       name: V.string({ max: 255, label: 'Name' }),
       label: V.string({ max: 40, label: 'Size' }),
+      state: V.string({ max: 80, label: 'State' }),
+      station: V.string({ max: 80, label: 'Station' }),
+      rsh: V.string({ max: 80, label: 'RSH' }),
+      smName: V.string({ max: 80, label: 'SM name' }),
       sortOrder: V.int({ default: 0, min: 0, max: 100000, label: 'Sort order' }),
       sizeIds: V.array({ max: 200 }),
     },
@@ -209,6 +259,27 @@ router.post(
       return;
     }
 
+    if (kind === 'dealers') {
+      if (!body.name) throw ApiError.badRequest('Dealer name is required.', { field: 'name' });
+      const dealer = {
+        name: body.name,
+        state: body.state || '',
+        station: body.station || '',
+        rsh: body.rsh || '',
+        smName: body.smName || '',
+        sortOrder: body.sortOrder,
+      };
+      const matchKey = dealerCatalog.buildMatchKey(dealer);
+      const id = await db.insert(
+        `INSERT INTO dealers (match_key, name, state, station, rsh, sm_name, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [matchKey, dealer.name, dealer.state, dealer.station, dealer.rsh, dealer.smName, dealer.sortOrder]
+      );
+      const row = await db.queryOne('SELECT * FROM dealers WHERE id = ?', [id]);
+      res.status(201).json({ item: shape(kind, row) });
+      return;
+    }
+
     if (!body.name) throw ApiError.badRequest('Name is required.', { field: 'name' });
     const id = await db.insert('INSERT INTO complaint_types (name, sort_order) VALUES (?, ?)', [
       body.name,
@@ -224,13 +295,17 @@ router.patch(
   requireAdmin,
   validate({
     params: {
-      kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES'], { required: true }),
+      kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES', 'DEALERS'], { required: true }),
       id: V.id({ required: true }),
     },
     body: {
       code: V.string({ max: 40, label: 'Code' }),
       name: V.string({ max: 255, label: 'Name' }),
       label: V.string({ max: 40, label: 'Size' }),
+      state: V.string({ max: 80, label: 'State' }),
+      station: V.string({ max: 80, label: 'Station' }),
+      rsh: V.string({ max: 80, label: 'RSH' }),
+      smName: V.string({ max: 80, label: 'SM name' }),
       sortOrder: V.int({ min: 0, max: 100000, label: 'Sort order' }),
       isActive: V.bool({ label: 'Active' }),
       sizeIds: V.array({ max: 200 }),
@@ -251,13 +326,31 @@ router.patch(
       updates.push('code = ?');
       params.push(body.code.toUpperCase());
     }
-    if ((kind === 'products' || kind === 'complaint-types') && body.name) {
+    if ((kind === 'products' || kind === 'complaint-types' || kind === 'dealers') && body.name) {
       updates.push('name = ?');
       params.push(body.name);
     }
     if (kind === 'sizes' && body.label) {
       updates.push('label = ?');
       params.push(body.label);
+    }
+    if (kind === 'dealers') {
+      if (body.state !== null && body.state !== undefined) {
+        updates.push('state = ?');
+        params.push(body.state);
+      }
+      if (body.station !== null && body.station !== undefined) {
+        updates.push('station = ?');
+        params.push(body.station);
+      }
+      if (body.rsh !== null && body.rsh !== undefined) {
+        updates.push('rsh = ?');
+        params.push(body.rsh);
+      }
+      if (body.smName !== null && body.smName !== undefined) {
+        updates.push('sm_name = ?');
+        params.push(body.smName);
+      }
     }
     if (body.sortOrder !== null && body.sortOrder !== undefined) {
       updates.push('sort_order = ?');
@@ -270,6 +363,19 @@ router.patch(
 
     if (updates.length) {
       await db.execute(`UPDATE ${spec.table} SET ${updates.join(', ')} WHERE id = ?`, [...params, id]);
+    }
+
+    if (kind === 'dealers') {
+      const rowAfter = await db.queryOne('SELECT * FROM dealers WHERE id = ?', [id]);
+      const matchKey = dealerCatalog.buildMatchKey({
+        name: rowAfter.name,
+        state: rowAfter.state,
+        station: rowAfter.station,
+        smName: rowAfter.sm_name,
+      });
+      if (matchKey !== rowAfter.match_key) {
+        await db.execute('UPDATE dealers SET match_key = ? WHERE id = ?', [matchKey, id]);
+      }
     }
 
     if (kind === 'products' && Array.isArray(body.sizeIds)) {

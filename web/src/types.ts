@@ -181,6 +181,11 @@ export interface CatalogItem {
   code?: string;
   name?: string;
   label?: string;
+  /** Present on dealers. */
+  state?: string;
+  station?: string;
+  rsh?: string;
+  smName?: string;
   sortOrder: number;
   isActive: boolean;
   /** Present on products: size catalog ids linked for this product. */
