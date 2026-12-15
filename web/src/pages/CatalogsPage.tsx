@@ -51,19 +51,27 @@ function CatalogGroup({ kind, title }: { kind: Kind; title: string }) {
   if (list.error) return <ErrorState message={list.error} onRetry={list.reload} />;
 
   return (
-    <section className="card" style={{ marginBottom: 16 }}>
+    <section className="card card--padded" style={{ marginBottom: 16 }}>
       <h2 className="section-title">{title}</h2>
       <div className="stack" style={{ marginBottom: 12 }}>
         {(list.data || []).map((item) => (
-          <div key={item.id} className="row row--between">
-            <span className={item.isActive ? '' : 'text-muted'}>
+          <div key={item.id} className="row row--between" style={{ alignItems: 'flex-start' }}>
+            <span
+              className={item.isActive ? '' : 'text-muted'}
+              style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', paddingRight: 8 }}
+            >
               {item.code
                 ? `${item.code} — ${item.name}${
                     item.sizeIds?.length ? ` (${item.sizeIds.length} sizes)` : ''
                   }`
                 : item.label || item.name}
             </span>
-            <button type="button" className="button button--ghost button--small" onClick={() => void toggle(item)}>
+            <button
+              type="button"
+              className="button button--ghost button--small"
+              style={{ flexShrink: 0 }}
+              onClick={() => void toggle(item)}
+            >
               {item.isActive ? 'Hide' : 'Show'}
             </button>
           </div>
@@ -137,7 +145,7 @@ function ProductCatalogImport({ onImported }: { onImported: () => void }) {
   }
 
   return (
-    <section className="card" style={{ marginBottom: 16 }}>
+    <section className="card card--padded" style={{ marginBottom: 16 }}>
       <h2 className="section-title">KVPL product list</h2>
       <p className="text-muted text-small" style={{ marginBottom: 12 }}>
         Reload the bundled spreadsheet-derived catalog, or upload a newer Excel export. Sizes are

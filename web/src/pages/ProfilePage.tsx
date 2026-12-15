@@ -22,15 +22,15 @@ export function ProfilePage() {
   return (
     <div className="stack stack--loose">
       <div className="card card--padded">
-        <div className="row" style={{ gap: 14 }}>
+        <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
           <Avatar name={user.fullName} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="text-bold">{user.fullName}</div>
-            <div className="text-small text-muted">
+            <div className="text-bold" style={{ overflowWrap: 'anywhere' }}>{user.fullName}</div>
+            <div className="text-small text-muted" style={{ marginTop: 2 }}>
               {roleLabel}
               {user.departmentName ? ` \u00b7 ${user.departmentName}` : ''}
             </div>
-            <div className="text-small text-muted">@{user.username}</div>
+            <div className="text-small text-muted" style={{ marginTop: 2 }}>@{user.username}</div>
           </div>
         </div>
       </div>

@@ -66,7 +66,7 @@ export function AdminDashboardPage() {
         <StatCard value={rupees(summary.costTotal)} label="Cost" />
       </div>
 
-      <div className="row" style={{ gap: 10, marginBottom: 18, flexWrap: 'wrap' }}>
+      <div className="page-actions" style={{ marginBottom: 18 }}>
         <Link to="/admin/reports" className="button button--secondary">
           Export reports
         </Link>
@@ -78,7 +78,7 @@ export function AdminDashboardPage() {
         </Link>
       </div>
 
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="card card--padded" style={{ marginBottom: 16 }}>
         <h2 className="section-title">Raised vs closed</h2>
         <TrendChart
           points={data.trend.map((point) => ({ date: point.date, created: point.created, completed: point.closed }))}
@@ -91,7 +91,7 @@ export function AdminDashboardPage() {
         />
       </section>
 
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="card card--padded" style={{ marginBottom: 16 }}>
         <h2 className="section-title">By product</h2>
         <StackedBarChart
           emptyMessage="No complaints in this period."
@@ -105,7 +105,7 @@ export function AdminDashboardPage() {
         />
       </section>
 
-      <section className="card">
+      <section className="card card--padded">
         <h2 className="section-title">By RSH</h2>
         <div className="stack">
           {data.rshWise.map((row) => (

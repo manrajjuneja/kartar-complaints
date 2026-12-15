@@ -205,13 +205,12 @@ export function JoinPage() {
           type="submit"
           className="button button--primary button--block"
           disabled={busy || loadingPreview || !canSubmit}
-          style={{ marginTop: 6 }}
         >
           {busy ? <Spinner /> : null}
           Save and sign in
         </button>
 
-        <p className="text-small text-muted text-center" style={{ marginTop: 18 }}>
+        <p className="text-small text-muted text-center">
           Already set up? <Link to="/">Sign in</Link>
         </p>
       </form>

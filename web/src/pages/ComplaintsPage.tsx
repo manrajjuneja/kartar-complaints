@@ -52,12 +52,14 @@ export function ComplaintsPage() {
   return (
     <>
       {user?.canCreateComplaints && (
-        <Link to="/complaints/new" className="button button--primary" style={{ marginBottom: 16 }}>
-          <PlusIcon /> New complaint
-        </Link>
+        <div className="page-actions">
+          <Link to="/complaints/new" className="button button--primary">
+            <PlusIcon /> New complaint
+          </Link>
+        </div>
       )}
 
-      <div className="stack" style={{ marginBottom: 16 }}>
+      <div className="stack" style={{ marginBottom: 18 }}>
         <Field label="Search">
           <input
             className="input"

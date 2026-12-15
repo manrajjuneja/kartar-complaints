@@ -120,7 +120,7 @@ export function ReportsPage() {
 
       {tab === 'ANALYSIS' && (
         <>
-          <div className="row" style={{ gap: 8, marginBottom: 12 }}>
+          <div className="page-actions" style={{ marginBottom: 12 }}>
             <button type="button" className="button button--secondary" onClick={() => exportAnalysis('xlsx')}>
               <DownloadIcon /> Excel
             </button>
@@ -161,7 +161,7 @@ export function ReportsPage() {
 
       {tab === 'LIST' && (
         <>
-          <div className="row" style={{ gap: 8, marginBottom: 12 }}>
+          <div className="page-actions" style={{ marginBottom: 12 }}>
             <button type="button" className="button button--secondary" onClick={() => exportList('xlsx')}>
               <DownloadIcon /> Excel
             </button>
