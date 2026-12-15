@@ -110,12 +110,12 @@ export function ComplaintDetailPage() {
 
   return (
     <>
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div className="row row--between" style={{ marginBottom: 10, alignItems: 'flex-start' }}>
-          <h1 style={{ fontSize: '1.25rem', flex: 1 }}>{complaint.title}</h1>
+      <div className="card card--padded" style={{ marginBottom: 16 }}>
+        <div className="row row--between" style={{ marginBottom: 14, alignItems: 'flex-start' }}>
+          <h1 style={{ fontSize: '1.25rem', flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{complaint.title}</h1>
           <StatusBadge status={complaint.status} />
         </div>
-        <div className="stack stack--tight text-small">
+        <div className="stack detail-meta text-small">
           <div className="row row--between"><span className="text-muted">Dealer</span><span className="text-bold">{complaint.dealerName}</span></div>
           {complaint.customerName && (
             <div className="row row--between"><span className="text-muted">Customer</span><span>{complaint.customerName}</span></div>
@@ -128,7 +128,7 @@ export function ComplaintDetailPage() {
           <div className="row row--between"><span className="text-muted">Open for</span><span>{complaint.daysOpen} day{complaint.daysOpen === 1 ? '' : 's'}</span></div>
           <div className="row row--between"><span className="text-muted">Cost</span><span className="text-bold">{rupees(complaint.costAmount)}</span></div>
         </div>
-        <div className="stack stack--tight text-small" style={{ marginTop: 12 }}>
+        <div className="stack detail-meta text-small" style={{ marginTop: 14 }}>
           <div className="row row--between">
             <span className="text-muted">Product code</span>
             <span className="text-bold">{complaint.product.code}</span>
@@ -146,9 +146,9 @@ export function ComplaintDetailPage() {
             <span>{complaint.complaintType.name}</span>
           </div>
         </div>
-        <p style={{ whiteSpace: 'pre-wrap', marginTop: 14 }}>{complaint.details}</p>
+        <p style={{ whiteSpace: 'pre-wrap', marginTop: 16, overflowWrap: 'anywhere' }}>{complaint.details}</p>
         {complaint.suggestedResolution && (
-          <p className="text-small" style={{ marginTop: 8 }}>
+          <p className="text-small" style={{ marginTop: 10, overflowWrap: 'anywhere' }}>
             <span className="text-muted">Suggested: </span>
             {complaint.suggestedResolution}
           </p>
@@ -157,7 +157,7 @@ export function ComplaintDetailPage() {
 
       {actions?.edit && (
         <form
-          className="card stack"
+          className="card card--padded stack"
           style={{ marginBottom: 16 }}
           onSubmit={(event: FormEvent) => {
             event.preventDefault();
@@ -231,7 +231,7 @@ export function ComplaintDetailPage() {
         </form>
       )}
 
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="card card--padded" style={{ marginBottom: 16 }}>
         <h2 className="section-title">Pipeline</h2>
         {complaint.sendingMaterial && (
           <Stage
@@ -327,7 +327,7 @@ export function ComplaintDetailPage() {
         </ActionCard>
       )}
 
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="card card--padded" style={{ marginBottom: 16 }}>
         <h2 className="section-title">Files</h2>
         {data.attachments.length === 0 && <p className="text-muted text-small">No files yet.</p>}
         <div className="stack">
@@ -371,17 +371,23 @@ export function ComplaintDetailPage() {
         )}
       </section>
 
-      <section className="card">
+      <section className="card card--padded">
         <h2 className="section-title">Activity</h2>
-        <div className="stack">
+        <div className="stack activity-list">
           {(data.events as ComplaintEvent[]).map((event) => (
             <div key={event.id}>
-              <div className="row row--between">
-                <span className="text-bold">{EVENT_LABELS[event.event] || event.event}</span>
-                <span className="text-small text-muted">{formatDateTime(event.createdAt)}</span>
+              <div className="row row--between" style={{ alignItems: 'flex-start' }}>
+                <span className="text-bold" style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                  {EVENT_LABELS[event.event] || event.event}
+                </span>
+                <span className="text-small text-muted" style={{ flexShrink: 0 }}>
+                  {formatDateTime(event.createdAt)}
+                </span>
               </div>
-              <div className="text-small text-muted">{event.actor?.fullName}</div>
-              {event.note && <p style={{ whiteSpace: 'pre-wrap', marginTop: 4 }}>{event.note}</p>}
+              <div className="text-small text-muted" style={{ marginTop: 2 }}>{event.actor?.fullName}</div>
+              {event.note && (
+                <p style={{ whiteSpace: 'pre-wrap', marginTop: 6, overflowWrap: 'anywhere' }}>{event.note}</p>
+              )}
             </div>
           ))}
         </div>
@@ -389,7 +395,7 @@ export function ComplaintDetailPage() {
         {actions?.comment && (
           <form
             className="stack"
-            style={{ marginTop: 14 }}
+            style={{ marginTop: 18 }}
             onSubmit={(event: FormEvent) => {
               event.preventDefault();
               if (!note.trim()) return;
@@ -431,7 +437,12 @@ function ActionCard({
     >
       <Banner tone="info" title={title}>
         <div className="stack">{children}</div>
-        <button type="submit" className="button button--primary" disabled={busy} style={{ marginTop: 12 }}>
+        <button
+          type="submit"
+          className="button button--primary button--block"
+          disabled={busy}
+          style={{ marginTop: 14 }}
+        >
           {busy ? <Spinner dark /> : title}
         </button>
       </Banner>

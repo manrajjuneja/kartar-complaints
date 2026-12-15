@@ -51,9 +51,11 @@ export function HomePage() {
       </div>
 
       {user?.canCreateComplaints && (
-        <Link to="/complaints/new" className="button button--primary" style={{ marginBottom: 18 }}>
-          <PlusIcon /> Raise a complaint
-        </Link>
+        <div className="page-actions" style={{ marginBottom: 18 }}>
+          <Link to="/complaints/new" className="button button--primary">
+            <PlusIcon /> Raise a complaint
+          </Link>
+        </div>
       )}
 
       {nothing ? (

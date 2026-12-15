@@ -94,13 +94,12 @@ export function LoginPage() {
           type="submit"
           className="button button--primary button--block"
           disabled={busy || !username.trim() || !password}
-          style={{ marginTop: 6 }}
         >
           {busy ? <Spinner /> : null}
           Sign in
         </button>
 
-        <p className="text-small text-muted text-center" style={{ marginTop: 18 }}>
+        <p className="text-small text-muted text-center">
           New here? Ask an administrator for a join link, or{' '}
           <Link to="/join">enter a setup code</Link>.
           <br />

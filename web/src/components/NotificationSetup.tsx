@@ -181,8 +181,8 @@ export function NotificationSetupCard() {
         {!install.installed && install.canPrompt && (
           <>
             <hr className="divider" />
-            <div className="row row--between">
-              <div>
+            <div className="row row--between" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: '12rem' }}>
                 <div className="text-bold text-small">Install the app</div>
                 <div className="text-small text-muted">
                   Adds an icon to your home screen and opens without the browser bars.
@@ -191,6 +191,7 @@ export function NotificationSetupCard() {
               <button
                 type="button"
                 className="button button--secondary button--small"
+                style={{ flexShrink: 0 }}
                 onClick={() => void install.promptInstall()}
               >
                 Install

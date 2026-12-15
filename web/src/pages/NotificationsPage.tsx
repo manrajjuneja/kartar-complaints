@@ -81,10 +81,12 @@ export function NotificationsPage() {
             />
             <span style={{ flex: 1, minWidth: 0 }}>
               <span className="person-row__name">{notification.title}</span>
-              <span className="person-row__meta" style={{ display: 'block', whiteSpace: 'normal' }}>
+              <span className="person-row__meta" style={{ whiteSpace: 'normal' }}>
                 {notification.body}
               </span>
-              <span className="text-small text-muted">{timeAgo(notification.createdAt)}</span>
+              <span className="text-small text-muted" style={{ display: 'block', marginTop: 4 }}>
+                {timeAgo(notification.createdAt)}
+              </span>
             </span>
           </button>
         ))}

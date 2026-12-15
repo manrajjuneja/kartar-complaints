@@ -267,7 +267,7 @@ export function PeoplePage() {
           <button
             type="button"
             className="button button--ghost button--small"
-            style={{ marginTop: 8 }}
+            style={{ marginTop: 12 }}
             onClick={() => setIssued(null)}
           >
             Done
@@ -323,7 +323,7 @@ export function PeoplePage() {
                 {person.openTaskCount ? ` \u00b7 ${person.openTaskCount} open` : ''}
               </span>
             </span>
-            <span className="stack stack--tight" style={{ alignItems: 'flex-end' }}>
+            <span className="person-row__badges">
               {!person.isActive && <span className="badge badge--grey">Inactive</span>}
               {person.isActive && person.pushEnabled && (
                 <span className="badge badge--green badge--dot">Push on</span>
@@ -355,9 +355,10 @@ export function PeoplePage() {
       {showDepartments && canManage && (
         <div className="card" style={{ marginTop: 12 }}>
           <div className="card__body">
-            <div className="row" style={{ gap: 8, marginBottom: 12 }}>
+            <div className="row" style={{ gap: 8, marginBottom: 12, alignItems: 'stretch' }}>
               <input
                 className="input"
+                style={{ flex: 1, minWidth: 0 }}
                 placeholder="New department name"
                 value={newDepartment}
                 onChange={(event) => setNewDepartment(event.target.value)}
@@ -365,6 +366,7 @@ export function PeoplePage() {
               <button
                 type="button"
                 className="button button--primary"
+                style={{ flexShrink: 0 }}
                 disabled={!newDepartment.trim() || busy}
                 onClick={async () => {
                   setBusy(true);

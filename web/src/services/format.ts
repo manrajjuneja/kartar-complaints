@@ -143,7 +143,9 @@ export function initials(fullName?: string | null): string {
 
 export function firstName(fullName?: string | null): string {
   if (!fullName) return '';
-  return fullName.trim().split(/\s+/)[0];
+  // Skip leading tags like "[demo]" so the greeting keeps a real name.
+  const parts = fullName.trim().split(/\s+/).filter((part) => !/^\[[^\]]+]$/.test(part));
+  return parts[0] || fullName.trim().split(/\s+/)[0] || '';
 }
 
 export function fileSize(bytes: number): string {
