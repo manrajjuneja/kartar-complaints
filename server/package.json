@@ -11,9 +11,11 @@
     "seed": "node db/seed.js",
     "seed:demo": "node db/seed-demo.js",
     "seed:products": "node db/seed-products.js",
+    "rebuild:products": "node scripts/rebuild-product-catalog.js",
     "vapid": "node scripts/generate-vapid.js",
     "test:db": "node scripts/test-db.js",
-    "test:dashboard": "node scripts/test-dashboard.js"
+    "test:dashboard": "node scripts/test-dashboard.js",
+    "test:strip-size": "node scripts/test-strip-size.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

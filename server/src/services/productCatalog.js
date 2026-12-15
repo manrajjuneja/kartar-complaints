@@ -14,14 +14,12 @@ const { ApiError } = require('../middleware/errors');
 
 const DEFAULT_CATALOG_PATH = path.join(__dirname, '..', '..', 'db', 'data', 'product-catalog.json');
 
-const SIZE_AT_END = [
-  /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>MM)\s*$/i,
-  /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>KG)\s*$/i,
-  /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>LTR)\s*$/i,
-  /^(?<base>.+?)\s+(?<size>\d+\/\d+)\s*"?\s*(?<unit>BSP)\s*$/i,
-];
 const CODE_DOT_NUM = /^(?<base>.+)\.(?<num>\d+)$/;
 const NA = 'N/A';
+
+/** Patterns used to flag leftover size text in product names (seed / retest). */
+const SIZE_IN_NAME_RE =
+  /\d+(?:\.\d+)?\s*mm|\d+\s*[xX]\s*\d+|\bSIZE\s+\d+|\d+(?:\.\d+)?\s*kg\b/i;
 
 function fmtSize(size, unit) {
   const u = String(unit).toUpperCase();
@@ -29,7 +27,14 @@ function fmtSize(size, unit) {
   if (u === 'KG') return `${size} kg`;
   if (u === 'LTR') return `${size} ltr`;
   if (u === 'BSP') return `${size}" BSP`;
+  if (u === 'CM') return `${size} cm`;
+  if (u === 'M') return `${size} m`;
+  if (u === 'MTR' || u === 'MTRS' || u === 'MTS') return `${size} mtr`;
   return `${size} ${u.toLowerCase()}`;
+}
+
+function fmtCompoundMm(a, b) {
+  return `${a} x ${b} mm`;
 }
 
 function normName(name) {
@@ -50,35 +55,171 @@ function preferName(a, b) {
   return sa[1] >= sb[1] ? a : b;
 }
 
+function tidyName(name) {
+  return String(name)
+    .replace(/\s+/g, ' ')
+    .replace(/\s+,/g, ',')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/[,\s.\-/]+$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/**
+ * Pull dimension / capacity tokens out of an Excel product name.
+ * Returns a cleaned display name plus one size label (or N/A).
+ */
 function stripSize(code, name) {
-  const cleaned = String(name).replace(/\s+/g, ' ').trim();
+  let cleaned = String(name).replace(/\s+/g, ' ').trim().replace(/\.+$/, '');
   const rawCode = String(code).trim();
-  for (const pattern of SIZE_AT_END) {
-    const match = cleaned.match(pattern);
-    if (!match || !match.groups) continue;
+  let size = null;
+  let sizeCodeBase = null;
+
+  const take = (nextName, nextSize) => {
+    cleaned = tidyName(nextName);
+    if (nextSize && !size) size = nextSize;
+  };
+
+  // 1) Compound mm × mm at end (tees / tapers), including glued MMX and trailing junk.
+  let match = cleaned.match(
+    /^(?<base>.+?)\s+(?<a>\d+(?:\.\d+)?)\s*mm\s*[xX]\s*(?<b>\d+(?:\.\d+)?)\s*mm\.?\s*$/i
+  );
+  if (!match) {
+    match = cleaned.match(/^(?<base>.+?)\s+(?<a>\d+(?:\.\d+)?)mmx(?<b>\d+(?:\.\d+)?)mm\.?\s*$/i);
+  }
+  if (match?.groups) {
+    take(match.groups.base, fmtCompoundMm(match.groups.a, match.groups.b));
+  }
+
+  // 2) Explicit SIZE / FOR SIZE … [TO …] with mm/kg/ltr (gears, actuators, extinguishers).
+  match = cleaned.match(
+    /^(?<base>.*?)\s*\b(?:FOR\s+)?SIZE\s+(?<a>\d+(?:\.\d+)?)\s*(?<unit>MM|KG|LTR)\s*(?:TO\s+(?<b>\d+(?:\.\d+)?)\s*\k<unit>)?\s*$/i
+  );
+  if (match?.groups) {
+    const unit = match.groups.unit.toUpperCase();
+    const unitLabel = unit === 'MM' ? 'mm' : unit.toLowerCase();
+    let label = fmtSize(match.groups.a, unit);
+    if (match.groups.b && match.groups.b !== match.groups.a) {
+      label = `${match.groups.a}–${match.groups.b} ${unitLabel}`;
+    } else if (match.groups.b) {
+      label = fmtSize(match.groups.a, unit);
+    }
+    take(match.groups.base, label);
+  }
+
+  // 3) SIZE (1M X 2M) blankets / panels.
+  match = cleaned.match(/^(?<base>.*?)\s*\bSIZE\s*\(\s*(?<a>\d+)\s*M\s*[xX]\s*(?<b>\d+)\s*M\s*\)\s*$/i);
+  if (match?.groups) {
+    take(match.groups.base, `${match.groups.a} x ${match.groups.b} m`);
+  }
+
+  // 4) Signage / panel dims: 30 X 10 CM
+  match = cleaned.match(/^(?<base>.+?)\s+(?<a>\d+)\s*[xX]\s*(?<b>\d+)\s*CM\.?\s*$/i);
+  if (match?.groups) {
+    take(match.groups.base, `${match.groups.a} x ${match.groups.b} cm`);
+  }
+
+  // 5) Hose reel mid-name diameter × length: 20MM X 40MTR (also trailing - 20 MM X 30 MTRS)
+  match = cleaned.match(
+    /^(?<head>.*?)\s*[-–]?\s*(?<a>\d+(?:\.\d+)?)\s*MM\s*[xX]\s*(?<b>\d+(?:\.\d+)?)\s*MTR?S?\b(?<tail>.*)$/i
+  );
+  if (match?.groups) {
+    take(`${match.groups.head} ${match.groups.tail}`, size || fmtSize(match.groups.a, 'MM'));
+  }
+
+  // 6) Leading diameter after brand: KARTAR 63MM (CP) …
+  match = cleaned.match(/^(?<brand>KARTAR)\s+(?<a>\d+(?:\.\d+)?)\s*MM\b(?<rest>\s*.*)$/i);
+  if (match?.groups) {
+    take(`${match.groups.brand}${match.groups.rest}`, size || fmtSize(match.groups.a, 'MM'));
+  }
+
+  // 7) Pressure gauge range in parentheses — drop KG so names stay distinct without matching size patterns.
+  if (/\(\s*PRESSURE\s+0\s+TO\s+\d+(?:\.\d+)?\s*KG\s*\)/i.test(cleaned)) {
+    take(cleaned.replace(/\(\s*PRESSURE\s+0\s+TO\s+(\d+(?:\.\d+)?)\s*KG\s*\)/gi, '(PRESSURE 0 TO $1)'), size);
+  }
+
+  // 8) Trailing single-unit size (valves, extinguishers, BSP).
+  const trailing = [
+    /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>MM)\s*$/i,
+    /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>KG)\s*$/i,
+    /^(?<base>.+?)\s+(?<size>\d+(?:\.\d+)?)\s*(?<unit>LTR)\s*$/i,
+    /^(?<base>.+?)\s+(?<size>\d+\/\d+)\s*"?\s*(?<unit>BSP)\s*$/i,
+  ];
+  for (const pattern of trailing) {
+    match = cleaned.match(pattern);
+    if (!match?.groups) continue;
     const base = match.groups.base.trim();
     if (/\b(TO|FROM|SIZE|X)\s*$/i.test(base)) continue;
-    const size = fmtSize(match.groups.size, match.groups.unit);
-    let sizeCodeBase = null;
-    const codeMatch = rawCode.match(CODE_DOT_NUM);
-    if (codeMatch && String(match.groups.unit).toUpperCase() === 'MM') {
-      const num = codeMatch.groups.num;
-      const raw = match.groups.size;
-      const asInt = Number(raw);
-      const sizeNum = Number.isInteger(asInt) ? String(asInt) : raw;
-      if (num === sizeNum || num === raw) {
-        sizeCodeBase = codeMatch.groups.base.toUpperCase();
+    // Leftover reducing main: "… Tee 150mmx" + trailing branch already handled in (1);
+    // if only main× remains with no branch, fold into compound when we already have a size — else treat as mm.
+    const orphanMain = base.match(/^(?<stem>.+?)\s+(?<a>\d+(?:\.\d+)?)\s*mmx?$/i);
+    if (orphanMain?.groups) {
+      take(orphanMain.groups.stem, fmtCompoundMm(orphanMain.groups.a, match.groups.size));
+    } else {
+      take(base, size || fmtSize(match.groups.size, match.groups.unit));
+    }
+    if (String(match.groups.unit).toUpperCase() === 'MM') {
+      const codeMatch = rawCode.match(CODE_DOT_NUM);
+      if (codeMatch) {
+        const num = codeMatch.groups.num;
+        const raw = match.groups.size;
+        const asInt = Number(raw);
+        const sizeNum = Number.isInteger(asInt) ? String(asInt) : raw;
+        if (num === sizeNum || num === raw) {
+          sizeCodeBase = codeMatch.groups.base.toUpperCase();
+        }
       }
     }
-    return { name: base, size, sizeCodeBase };
+    break;
   }
-  return { name: cleaned, size: NA, sizeCodeBase: null };
+
+  // 9) Orphan trailing "150mmx" / "250MMX" with no branch (shouldn't remain after Excel parse).
+  match = cleaned.match(/^(?<base>.+?)\s+(?<a>\d+(?:\.\d+)?)\s*mmx\.?\s*$/i);
+  if (match?.groups) {
+    take(match.groups.base, size || fmtSize(match.groups.a, 'MM'));
+  }
+
+  // 10) Mid-name lone diameter before a word (e.g. "With 15mm Brass").
+  match = cleaned.match(/^(?<head>.*?)\b(?<a>\d+(?:\.\d+)?)\s*mm\b(?<tail>\s+.+)$/i);
+  if (match?.groups && !SIZE_IN_NAME_RE.test(match.groups.head + match.groups.tail)) {
+    take(`${match.groups.head}${match.groups.tail}`, size || fmtSize(match.groups.a, 'MM'));
+  }
+
+  // 11) Kit / accessory capacities still written as 1KG / 2KG — hyphenate so they are not size tokens.
+  if (/\d+(?:\.\d+)?\s*kg\b/i.test(cleaned)) {
+    take(
+      cleaned.replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1-kg'),
+      size
+    );
+  }
+
+  // 12) Any remaining mm / NxN / SIZE N tokens — strip without inventing a size when unsure.
+  if (SIZE_IN_NAME_RE.test(cleaned)) {
+    let scrubbed = cleaned;
+    scrubbed = scrubbed.replace(/\b(?:FOR\s+)?SIZE\s+\d+(?:\.\d+)?\s*(?:MM|KG|LTR)\b/gi, ' ');
+    scrubbed = scrubbed.replace(/\b\d+(?:\.\d+)?\s*mmx?(?:\s*\d+(?:\.\d+)?\s*mm)?\b/gi, ' ');
+    scrubbed = scrubbed.replace(/\b\d+\s*[xX]\s*\d+(?:\s*(?:CM|M))?\b/g, ' ');
+    scrubbed = scrubbed.replace(/\b\d+(?:\.\d+)?\s*kg\b/gi, ' ');
+    take(scrubbed, size);
+  }
+
+  cleaned = tidyName(cleaned);
+  if (!cleaned) cleaned = tidyName(String(name));
+
+  return {
+    name: cleaned,
+    size: size || NA,
+    sizeCodeBase,
+  };
 }
 
 function sizeSortKey(label) {
   if (label === NA) return [1, 99999, label];
+  const compound = String(label).match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
+  if (compound) return [0, Number(compound[1]), Number(compound[2]), label];
   const match = String(label).match(/^(\d+(?:\.\d+)?)/);
-  return [0, match ? Number(match[1]) : 9999, label];
+  return [0, match ? Number(match[1]) : 9999, 0, label];
 }
 
 function pickCode(items, usedCodes) {
@@ -143,7 +284,14 @@ function catalogFromExcelRows(rows) {
     const sizes = [...new Set(items.map((it) => it.size))].sort((a, b) => {
       const ka = sizeSortKey(a);
       const kb = sizeSortKey(b);
-      return ka[0] - kb[0] || ka[1] - kb[1] || String(ka[2]).localeCompare(String(kb[2]));
+      for (let i = 0; i < Math.max(ka.length, kb.length); i += 1) {
+        const av = ka[i];
+        const bv = kb[i];
+        if (av === bv) continue;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+        return String(av).localeCompare(String(bv));
+      }
+      return 0;
     });
     products.push({ code, name: name.slice(0, 255), sizes });
   }
@@ -156,7 +304,14 @@ function catalogFromExcelRows(rows) {
   const allSizes = [...new Set(products.flatMap((p) => p.sizes))].sort((a, b) => {
     const ka = sizeSortKey(a);
     const kb = sizeSortKey(b);
-    return ka[0] - kb[0] || ka[1] - kb[1] || String(ka[2]).localeCompare(String(kb[2]));
+    for (let i = 0; i < Math.max(ka.length, kb.length); i += 1) {
+      const av = ka[i];
+      const bv = kb[i];
+      if (av === bv) continue;
+      if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+      return String(av).localeCompare(String(bv));
+    }
+    return 0;
   });
 
   return {
@@ -205,6 +360,10 @@ function loadBundledCatalog() {
     throw new Error('product-catalog.json must include products and sizes arrays.');
   }
   return payload;
+}
+
+function namesStillContainSize(catalog) {
+  return (catalog.products || []).filter((p) => SIZE_IN_NAME_RE.test(String(p.name || '')));
 }
 
 async function importCatalog(catalog, { deactivateMissing = true } = {}) {
@@ -327,9 +486,12 @@ async function assertProductSize(productId, sizeId) {
 
 module.exports = {
   DEFAULT_CATALOG_PATH,
+  SIZE_IN_NAME_RE,
   loadBundledCatalog,
   importCatalog,
   parseExcelBuffer,
   catalogFromExcelRows,
+  stripSize,
+  namesStillContainSize,
   assertProductSize,
 };
