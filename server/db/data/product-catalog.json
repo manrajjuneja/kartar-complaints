@@ -1,119 +1,34 @@
 {
   "source": "KVPL PRODUCT list.xlsx",
-  "note": "Trailing sizes removed from product names. Variants that share a name fold into one product code; sizes are linked in product_sizes. Items with no trailing size use N/A.",
   "products": [
     {
-      "code": "AF332",
-      "name": "KARTAR DI A/F TEE 80MMX",
+      "code": "AF442",
+      "name": "KARTAR DI A/F TEE",
       "sizes": [
-        "50 mm"
+        "80 x 50 mm",
+        "100 x 50 mm",
+        "125 x 50 mm",
+        "150 x 50 mm",
+        "200 x 50 mm"
       ],
       "sortOrder": 10
     },
     {
-      "code": "AF333",
-      "name": "Kartar Isi Marked Di A/F Tee 80mmx",
+      "code": "AF444",
+      "name": "Kartar Isi Marked Di A/F Tee",
       "sizes": [
-        "80 mm"
+        "80 x 80 mm",
+        "100 x 80 mm",
+        "100 x 100 mm",
+        "150 x 80 mm",
+        "150 x 100 mm",
+        "150 x 150 mm",
+        "200 x 80 mm",
+        "200 x 100 mm",
+        "200 x 150 mm",
+        "200 x 200 mm"
       ],
       "sortOrder": 20
-    },
-    {
-      "code": "AF44",
-      "name": "Kartar Isi Marked Di A/F Tee 100mmx",
-      "sizes": [
-        "80 mm",
-        "100 mm"
-      ],
-      "sortOrder": 30
-    },
-    {
-      "code": "AF442",
-      "name": "KARTAR DI A/F TEE 100MMX",
-      "sizes": [
-        "50 mm"
-      ],
-      "sortOrder": 40
-    },
-    {
-      "code": "AF552",
-      "name": "KARTAR DI A/F TEE 125MMX",
-      "sizes": [
-        "50 mm"
-      ],
-      "sortOrder": 50
-    },
-    {
-      "code": "AF662",
-      "name": "KARTAR DI A/F TEE 150MMX",
-      "sizes": [
-        "50 mm"
-      ],
-      "sortOrder": 60
-    },
-    {
-      "code": "AF663",
-      "name": "Kartar Isi Marked Di A/F Tee 150mmx",
-      "sizes": [
-        "80 mm"
-      ],
-      "sortOrder": 70
-    },
-    {
-      "code": "AF664",
-      "name": "Kartar Isi Marked Di A/F Tee 150mmx 100mm.",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 80
-    },
-    {
-      "code": "AF666",
-      "name": "Kartar Isi Marked Di A/F Tee 150mmx 150mm.",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 90
-    },
-    {
-      "code": "AF882",
-      "name": "KARTAR DI A/F TEE 200MMX",
-      "sizes": [
-        "50 mm"
-      ],
-      "sortOrder": 100
-    },
-    {
-      "code": "AF883",
-      "name": "Kartar Isi Marked Di A/F Tee 200mmx",
-      "sizes": [
-        "80 mm"
-      ],
-      "sortOrder": 110
-    },
-    {
-      "code": "AF884",
-      "name": "Kartar Isi Marked Di A/F Tee 200mmx 100mm.",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 120
-    },
-    {
-      "code": "AF886",
-      "name": "Kartar Isi Marked Di A/F Tee 200mmx 150mm.",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 130
-    },
-    {
-      "code": "AF888",
-      "name": "Kartar Isi Marked Di A/F Tee 200mmx 200mm.",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 140
     },
     {
       "code": "BF14",
@@ -125,7 +40,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 150
+      "sortOrder": 30
     },
     {
       "code": "BF4",
@@ -138,7 +53,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 160
+      "sortOrder": 40
     },
     {
       "code": "CL4",
@@ -150,7 +65,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 170
+      "sortOrder": 50
     },
     {
       "code": "DF4",
@@ -161,7 +76,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 180
+      "sortOrder": 60
     },
     {
       "code": "EC4",
@@ -177,7 +92,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 190
+      "sortOrder": 70
     },
     {
       "code": "EC4.E",
@@ -187,7 +102,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 200
+      "sortOrder": 80
     },
     {
       "code": "EP4",
@@ -203,7 +118,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 210
+      "sortOrder": 90
     },
     {
       "code": "FB4",
@@ -216,199 +131,45 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 220
+      "sortOrder": 100
     },
     {
-      "code": "FHT102",
-      "name": "KARTAR DI FH TEE 250MM X 50MM",
+      "code": "FHT",
+      "name": "KARTAR DI FH TEE",
       "sizes": [
-        "N/A"
+        "80 x 50 mm",
+        "100 x 40 mm",
+        "100 x 50 mm",
+        "150 x 40 mm",
+        "150 x 50 mm",
+        "200 x 50 mm",
+        "250 x 50 mm",
+        "300 x 80 mm",
+        "350 x 80 mm",
+        "450 x 80 mm"
       ],
-      "sortOrder": 230
-    },
-    {
-      "code": "FHT103",
-      "name": "Kartar Isi Marked Di Fh Tee 250mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 240
-    },
-    {
-      "code": "FHT104",
-      "name": "Kartar Isi Marked Di Fh Tee 250mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 250
-    },
-    {
-      "code": "FHT123",
-      "name": "KARTAR DI FH TEE 300MM X 80MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 260
-    },
-    {
-      "code": "FHT124",
-      "name": "Kartar Isi Marked Di Fh Tee 300mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 270
-    },
-    {
-      "code": "FHT143",
-      "name": "KARTAR DI FH TEE 350MM X 80MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 280
-    },
-    {
-      "code": "FHT144",
-      "name": "Kartar Isi Marked Di Fh Tee 350mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 290
-    },
-    {
-      "code": "FHT163",
-      "name": "Kartar Isi Marked Di Fh Tee 400mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 300
-    },
-    {
-      "code": "FHT164",
-      "name": "Kartar Isi Marked Di Fh Tee 400mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 310
-    },
-    {
-      "code": "FHT183",
-      "name": "KARTAR DI FH TEE 450MM X 80MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 320
-    },
-    {
-      "code": "FHT184",
-      "name": "Kartar Isi Marked Di Fh Tee 450mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 330
-    },
-    {
-      "code": "FHT32",
-      "name": "KARTAR DI FH TEE 80MM X 50MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 340
-    },
-    {
-      "code": "FHT33",
-      "name": "Kartar Isi Marked Di Fh Tee 80mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 350
-    },
-    {
-      "code": "FHT41.5",
-      "name": "KARTAR DI FH TEE 100MM X 40MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 360
-    },
-    {
-      "code": "FHT42",
-      "name": "KARTAR DI FH TEE 100MM X 50MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 370
-    },
-    {
-      "code": "FHT43",
-      "name": "Kartar Isi Marked Di Fh Tee 100mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 380
+      "sortOrder": 110
     },
     {
       "code": "FHT44",
-      "name": "Kartar Isi Marked Di Fh Tee 100mm X 100mm",
+      "name": "Kartar Isi Marked Di Fh Tee",
       "sizes": [
-        "N/A"
+        "80 x 80 mm",
+        "100 x 80 mm",
+        "100 x 100 mm",
+        "150 x 80 mm",
+        "150 x 100 mm",
+        "200 x 80 mm",
+        "200 x 100 mm",
+        "250 x 80 mm",
+        "250 x 100 mm",
+        "300 x 100 mm",
+        "350 x 100 mm",
+        "400 x 80 mm",
+        "400 x 100 mm",
+        "450 x 100 mm"
       ],
-      "sortOrder": 390
-    },
-    {
-      "code": "FHT61.5",
-      "name": "KARTAR DI FH TEE 150MM X 40MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 400
-    },
-    {
-      "code": "FHT62",
-      "name": "KARTAR DI FH TEE 150MM X 50MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 410
-    },
-    {
-      "code": "FHT63",
-      "name": "Kartar Isi Marked Di Fh Tee 150mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 420
-    },
-    {
-      "code": "FHT64",
-      "name": "Kartar Isi Marked Di Fh Tee 150mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 430
-    },
-    {
-      "code": "FHT82",
-      "name": "KARTAR DI FH TEE 200MM X 50MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 440
-    },
-    {
-      "code": "FHT83",
-      "name": "Kartar Isi Marked Di Fh Tee 200mm X 80mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 450
-    },
-    {
-      "code": "FHT84",
-      "name": "Kartar Isi Marked Di Fh Tee 200mm X 100mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 460
+      "sortOrder": 120
     },
     {
       "code": "FL4",
@@ -418,7 +179,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 470
+      "sortOrder": 130
     },
     {
       "code": "FL40",
@@ -439,7 +200,7 @@
         "900 mm",
         "1000 mm"
       ],
-      "sortOrder": 480
+      "sortOrder": 140
     },
     {
       "code": "FS4",
@@ -457,72 +218,30 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 490
-    },
-    {
-      "code": "FT106",
-      "name": "KARTAR DI D/F TAPER 250MMX",
-      "sizes": [
-        "150 mm"
-      ],
-      "sortOrder": 500
-    },
-    {
-      "code": "FT108",
-      "name": "Kartar Isi Marked Di D/F Taper 250mmx",
-      "sizes": [
-        "200 mm"
-      ],
-      "sortOrder": 510
-    },
-    {
-      "code": "FT1210",
-      "name": "Kartar Isi Marked Di D/F Taper 300mmx",
-      "sizes": [
-        "250 mm"
-      ],
-      "sortOrder": 520
-    },
-    {
-      "code": "FT128",
-      "name": "KARTAR DI D/F TAPER 300MMX",
-      "sizes": [
-        "200 mm"
-      ],
-      "sortOrder": 530
+      "sortOrder": 150
     },
     {
       "code": "FT43",
-      "name": "Kartar Isi Marked Di D/F Taper 100mmx",
+      "name": "Kartar Isi Marked Di D/F Taper",
       "sizes": [
-        "80 mm"
+        "100 x 80 mm",
+        "200 x 150 mm",
+        "250 x 200 mm",
+        "300 x 250 mm"
       ],
-      "sortOrder": 540
+      "sortOrder": 160
     },
     {
-      "code": "FT6",
-      "name": "KARTAR DI D/F TAPER 150MMX",
+      "code": "FT64",
+      "name": "KARTAR DI D/F TAPER",
       "sizes": [
-        "80 mm",
-        "100 mm"
+        "150 x 80 mm",
+        "150 x 100 mm",
+        "200 x 100 mm",
+        "250 x 150 mm",
+        "300 x 200 mm"
       ],
-      "sortOrder": 550
-    },
-    {
-      "code": "FT84",
-      "name": "KARTAR DI D/F TAPER 200MMX",
-      "sizes": [
-        "100 mm"
-      ],
-      "sortOrder": 560
-    },
-    {
-      "code": "FT86",
-      "name": "Kartar Isi Marked Di D/F Taper 200mmx",
-      "sizes": [
-        "150 mm"
-      ],
-      "sortOrder": 570
+      "sortOrder": 170
     },
     {
       "code": "K-902-G.",
@@ -530,7 +249,7 @@
       "sizes": [
         "63 mm"
       ],
-      "sortOrder": 580
+      "sortOrder": 180
     },
     {
       "code": "K-902-S",
@@ -538,7 +257,7 @@
       "sizes": [
         "63 mm"
       ],
-      "sortOrder": 590
+      "sortOrder": 190
     },
     {
       "code": "K.1100",
@@ -546,7 +265,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 600
+      "sortOrder": 200
     },
     {
       "code": "K.1102",
@@ -555,23 +274,16 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 610
+      "sortOrder": 210
     },
     {
-      "code": "K.1109.20",
-      "name": "KARTAR TWO WAY WITH ACTUATOR SCREWED END SIZE 20MM",
+      "code": "K.1109.2",
+      "name": "KARTAR TWO WAY WITH ACTUATOR SCREWED END",
       "sizes": [
-        "N/A"
+        "20 mm",
+        "25 mm"
       ],
-      "sortOrder": 620
-    },
-    {
-      "code": "K.1109.25",
-      "name": "KARTAR TWO WAY WITH ACTUATOR SCREWED END SIZE 25MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 630
+      "sortOrder": 220
     },
     {
       "code": "K401",
@@ -589,7 +301,7 @@
         "300 mm",
         "350 mm"
       ],
-      "sortOrder": 640
+      "sortOrder": 230
     },
     {
       "code": "K402",
@@ -606,7 +318,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 650
+      "sortOrder": 240
     },
     {
       "code": "K403",
@@ -623,7 +335,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 660
+      "sortOrder": 250
     },
     {
       "code": "K404",
@@ -634,7 +346,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 670
+      "sortOrder": 260
     },
     {
       "code": "K405",
@@ -646,7 +358,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 680
+      "sortOrder": 270
     },
     {
       "code": "K501",
@@ -667,7 +379,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 690
+      "sortOrder": 280
     },
     {
       "code": "K501B",
@@ -687,7 +399,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 700
+      "sortOrder": 290
     },
     {
       "code": "K501S",
@@ -706,7 +418,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 710
+      "sortOrder": 300
     },
     {
       "code": "K502",
@@ -727,7 +439,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 720
+      "sortOrder": 310
     },
     {
       "code": "K502.40",
@@ -735,7 +447,7 @@
       "sizes": [
         "40 mm"
       ],
-      "sortOrder": 730
+      "sortOrder": 320
     },
     {
       "code": "K502B",
@@ -750,7 +462,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 740
+      "sortOrder": 330
     },
     {
       "code": "K502G",
@@ -771,7 +483,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 750
+      "sortOrder": 340
     },
     {
       "code": "K502S",
@@ -791,7 +503,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 760
+      "sortOrder": 350
     },
     {
       "code": "K503",
@@ -813,7 +525,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 770
+      "sortOrder": 360
     },
     {
       "code": "K503B",
@@ -827,7 +539,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 780
+      "sortOrder": 370
     },
     {
       "code": "K503S",
@@ -839,7 +551,7 @@
         "200 mm",
         "300 mm"
       ],
-      "sortOrder": 790
+      "sortOrder": 380
     },
     {
       "code": "K504",
@@ -860,7 +572,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 800
+      "sortOrder": 390
     },
     {
       "code": "K504.40",
@@ -868,7 +580,7 @@
       "sizes": [
         "40 mm"
       ],
-      "sortOrder": 810
+      "sortOrder": 400
     },
     {
       "code": "K504B",
@@ -882,7 +594,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 820
+      "sortOrder": 410
     },
     {
       "code": "K504B.200",
@@ -893,7 +605,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 830
+      "sortOrder": 420
     },
     {
       "code": "K504G",
@@ -912,7 +624,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 840
+      "sortOrder": 430
     },
     {
       "code": "K504S",
@@ -933,7 +645,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 850
+      "sortOrder": 440
     },
     {
       "code": "K505",
@@ -954,7 +666,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 860
+      "sortOrder": 450
     },
     {
       "code": "K506",
@@ -975,7 +687,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 870
+      "sortOrder": 460
     },
     {
       "code": "K506B",
@@ -989,7 +701,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 880
+      "sortOrder": 470
     },
     {
       "code": "K507",
@@ -1010,7 +722,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 890
+      "sortOrder": 480
     },
     {
       "code": "K510",
@@ -1021,7 +733,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 900
+      "sortOrder": 490
     },
     {
       "code": "K511",
@@ -1032,7 +744,7 @@
         "900 mm",
         "1000 mm"
       ],
-      "sortOrder": 910
+      "sortOrder": 500
     },
     {
       "code": "K511-G",
@@ -1047,7 +759,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 920
+      "sortOrder": 510
     },
     {
       "code": "K511.100",
@@ -1069,7 +781,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 930
+      "sortOrder": 520
     },
     {
       "code": "K511C",
@@ -1085,7 +797,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 940
+      "sortOrder": 530
     },
     {
       "code": "K511EC",
@@ -1096,7 +808,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 950
+      "sortOrder": 540
     },
     {
       "code": "K511EH",
@@ -1107,7 +819,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 960
+      "sortOrder": 550
     },
     {
       "code": "K511R",
@@ -1128,7 +840,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 970
+      "sortOrder": 560
     },
     {
       "code": "K511S",
@@ -1149,7 +861,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 980
+      "sortOrder": 570
     },
     {
       "code": "K514",
@@ -1170,7 +882,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 990
+      "sortOrder": 580
     },
     {
       "code": "K515",
@@ -1190,7 +902,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 1000
+      "sortOrder": 590
     },
     {
       "code": "K516",
@@ -1211,7 +923,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 1010
+      "sortOrder": 600
     },
     {
       "code": "K517",
@@ -1231,7 +943,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 1020
+      "sortOrder": 610
     },
     {
       "code": "K517D",
@@ -1243,7 +955,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1030
+      "sortOrder": 620
     },
     {
       "code": "K518",
@@ -1256,7 +968,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1040
+      "sortOrder": 630
     },
     {
       "code": "K519",
@@ -1268,7 +980,7 @@
         "350 mm",
         "400 mm"
       ],
-      "sortOrder": 1050
+      "sortOrder": 640
     },
     {
       "code": "K520",
@@ -1281,7 +993,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1060
+      "sortOrder": 650
     },
     {
       "code": "K521",
@@ -1294,7 +1006,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1070
+      "sortOrder": 660
     },
     {
       "code": "K527",
@@ -1311,7 +1023,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1080
+      "sortOrder": 670
     },
     {
       "code": "K527D",
@@ -1328,7 +1040,7 @@
         "300 mm",
         "350 mm"
       ],
-      "sortOrder": 1090
+      "sortOrder": 680
     },
     {
       "code": "K527X",
@@ -1345,7 +1057,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1100
+      "sortOrder": 690
     },
     {
       "code": "K528",
@@ -1365,7 +1077,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 1110
+      "sortOrder": 700
     },
     {
       "code": "K528X",
@@ -1385,7 +1097,7 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 1120
+      "sortOrder": 710
     },
     {
       "code": "K530",
@@ -1393,7 +1105,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 1130
+      "sortOrder": 720
     },
     {
       "code": "K531",
@@ -1401,7 +1113,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 1140
+      "sortOrder": 730
     },
     {
       "code": "K533",
@@ -1409,7 +1121,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 1150
+      "sortOrder": 740
     },
     {
       "code": "K541",
@@ -1422,7 +1134,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1160
+      "sortOrder": 750
     },
     {
       "code": "K541-LBR",
@@ -1434,7 +1146,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1170
+      "sortOrder": 760
     },
     {
       "code": "K541-SBR",
@@ -1446,7 +1158,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1180
+      "sortOrder": 770
     },
     {
       "code": "K541X",
@@ -1459,7 +1171,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1190
+      "sortOrder": 780
     },
     {
       "code": "K542",
@@ -1472,18 +1184,18 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1200
+      "sortOrder": 790
     },
     {
       "code": "K542.C",
-      "name": "KARTAR DI DOUBLE ACTING COMPACT KINETIC AIR VALVE (TAMPER PROOF )WITH EPOXY COATING IN PN 1.6 SS FLOATS",
+      "name": "KARTAR DI DOUBLE ACTING COMPACT KINETIC AIR VALVE (TAMPER PROOF)WITH EPOXY COATING IN PN 1.6 SS FLOATS",
       "sizes": [
         "40 mm",
         "50 mm",
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1210
+      "sortOrder": 800
     },
     {
       "code": "K542X",
@@ -1496,7 +1208,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1220
+      "sortOrder": 810
     },
     {
       "code": "K543",
@@ -1508,7 +1220,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1230
+      "sortOrder": 820
     },
     {
       "code": "K543X",
@@ -1520,7 +1232,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1240
+      "sortOrder": 830
     },
     {
       "code": "K544",
@@ -1532,7 +1244,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1250
+      "sortOrder": 840
     },
     {
       "code": "K544X",
@@ -1544,7 +1256,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1260
+      "sortOrder": 850
     },
     {
       "code": "K549",
@@ -1557,7 +1269,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1270
+      "sortOrder": 860
     },
     {
       "code": "K549-SBS",
@@ -1567,7 +1279,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1280
+      "sortOrder": 870
     },
     {
       "code": "K550",
@@ -1580,7 +1292,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1290
+      "sortOrder": 880
     },
     {
       "code": "K550-BV",
@@ -1590,7 +1302,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 1300
+      "sortOrder": 890
     },
     {
       "code": "K601",
@@ -1606,7 +1318,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1310
+      "sortOrder": 900
     },
     {
       "code": "K602",
@@ -1622,7 +1334,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1320
+      "sortOrder": 910
     },
     {
       "code": "K603",
@@ -1638,7 +1350,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1330
+      "sortOrder": 920
     },
     {
       "code": "K604",
@@ -1654,7 +1366,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1340
+      "sortOrder": 930
     },
     {
       "code": "K604-E",
@@ -1667,7 +1379,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1350
+      "sortOrder": 940
     },
     {
       "code": "K605",
@@ -1683,7 +1395,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1360
+      "sortOrder": 950
     },
     {
       "code": "K606",
@@ -1699,7 +1411,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1370
+      "sortOrder": 960
     },
     {
       "code": "K608",
@@ -1712,7 +1424,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1380
+      "sortOrder": 970
     },
     {
       "code": "K609",
@@ -1725,7 +1437,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 1390
+      "sortOrder": 980
     },
     {
       "code": "K611",
@@ -1742,7 +1454,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 1400
+      "sortOrder": 990
     },
     {
       "code": "K611S",
@@ -1750,7 +1462,7 @@
       "sizes": [
         "25 mm"
       ],
-      "sortOrder": 1410
+      "sortOrder": 1000
     },
     {
       "code": "K616",
@@ -1760,7 +1472,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 1420
+      "sortOrder": 1010
     },
     {
       "code": "K617",
@@ -1768,7 +1480,7 @@
       "sizes": [
         "40 mm"
       ],
-      "sortOrder": 1430
+      "sortOrder": 1020
     },
     {
       "code": "K701",
@@ -1783,7 +1495,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1440
+      "sortOrder": 1030
     },
     {
       "code": "K701-2.5X",
@@ -1796,7 +1508,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1450
+      "sortOrder": 1040
     },
     {
       "code": "K701-3XS",
@@ -1808,7 +1520,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1460
+      "sortOrder": 1050
     },
     {
       "code": "K701.25",
@@ -1816,7 +1528,7 @@
       "sizes": [
         "25 mm"
       ],
-      "sortOrder": 1470
+      "sortOrder": 1060
     },
     {
       "code": "K701.350",
@@ -1828,7 +1540,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1480
+      "sortOrder": 1070
     },
     {
       "code": "K701G",
@@ -1844,7 +1556,7 @@
         "300 mm",
         "350 mm"
       ],
-      "sortOrder": 1490
+      "sortOrder": 1080
     },
     {
       "code": "K701N",
@@ -1857,7 +1569,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1500
+      "sortOrder": 1090
     },
     {
       "code": "K701NX",
@@ -1870,7 +1582,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1510
+      "sortOrder": 1100
     },
     {
       "code": "K701X",
@@ -1891,7 +1603,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1520
+      "sortOrder": 1110
     },
     {
       "code": "K701XG",
@@ -1907,7 +1619,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1530
+      "sortOrder": 1120
     },
     {
       "code": "K703",
@@ -1921,7 +1633,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1540
+      "sortOrder": 1130
     },
     {
       "code": "K705",
@@ -1935,7 +1647,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1550
+      "sortOrder": 1140
     },
     {
       "code": "K706",
@@ -1952,7 +1664,7 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 1560
+      "sortOrder": 1150
     },
     {
       "code": "K706A",
@@ -1966,7 +1678,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1570
+      "sortOrder": 1160
     },
     {
       "code": "K706G.100",
@@ -1985,7 +1697,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1580
+      "sortOrder": 1170
     },
     {
       "code": "K706X",
@@ -2007,7 +1719,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1590
+      "sortOrder": 1180
     },
     {
       "code": "K706XG",
@@ -2022,7 +1734,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1600
+      "sortOrder": 1190
     },
     {
       "code": "K706XX",
@@ -2036,7 +1748,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1610
+      "sortOrder": 1200
     },
     {
       "code": "K706XXL",
@@ -2045,7 +1757,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1620
+      "sortOrder": 1210
     },
     {
       "code": "K707",
@@ -2060,7 +1772,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1630
+      "sortOrder": 1220
     },
     {
       "code": "K707A",
@@ -2074,7 +1786,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1640
+      "sortOrder": 1230
     },
     {
       "code": "K707AX",
@@ -2088,7 +1800,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1650
+      "sortOrder": 1240
     },
     {
       "code": "K707G",
@@ -2096,7 +1808,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 1660
+      "sortOrder": 1250
     },
     {
       "code": "K707X",
@@ -2111,7 +1823,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1670
+      "sortOrder": 1260
     },
     {
       "code": "K707XG",
@@ -2122,39 +1834,18 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 1680
+      "sortOrder": 1270
     },
     {
       "code": "K709",
-      "name": "KARTAR GEAR FOR BUTTERFLY VALVE FOR SIZE 250MM TO 300MM",
+      "name": "KARTAR GEAR FOR BUTTERFLY VALVE",
       "sizes": [
-        "N/A"
+        "150 mm",
+        "200–300 mm",
+        "250 mm",
+        "250–300 mm"
       ],
-      "sortOrder": 1690
-    },
-    {
-      "code": "K709.150",
-      "name": "KARTAR GEAR FOR BUTTERFLY VALVE SIZE 150MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 1700
-    },
-    {
-      "code": "K709.200",
-      "name": "KARTAR GEAR FOR BUTTERFLY VALVE FOR SIZE 200MM TO 300MM",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 1710
-    },
-    {
-      "code": "K709.250",
-      "name": "Kartar Gear For Butterfly Valve For Size 250mm To 250mm",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 1720
+      "sortOrder": 1280
     },
     {
       "code": "K709X",
@@ -2162,7 +1853,7 @@
       "sizes": [
         "400 mm"
       ],
-      "sortOrder": 1730
+      "sortOrder": 1290
     },
     {
       "code": "K710",
@@ -2179,7 +1870,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1740
+      "sortOrder": 1300
     },
     {
       "code": "K710-3X",
@@ -2192,7 +1883,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1750
+      "sortOrder": 1310
     },
     {
       "code": "K710S",
@@ -2205,7 +1896,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1760
+      "sortOrder": 1320
     },
     {
       "code": "K710SX",
@@ -2218,7 +1909,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 1770
+      "sortOrder": 1330
     },
     {
       "code": "K710T",
@@ -2235,7 +1926,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1780
+      "sortOrder": 1340
     },
     {
       "code": "K710X",
@@ -2252,7 +1943,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1790
+      "sortOrder": 1350
     },
     {
       "code": "K711",
@@ -2267,7 +1958,7 @@
         "200 mm",
         "350 mm"
       ],
-      "sortOrder": 1800
+      "sortOrder": 1360
     },
     {
       "code": "K711-2.5X",
@@ -2280,7 +1971,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1810
+      "sortOrder": 1370
     },
     {
       "code": "K711F",
@@ -2294,7 +1985,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1820
+      "sortOrder": 1380
     },
     {
       "code": "K711F.250",
@@ -2303,7 +1994,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1830
+      "sortOrder": 1390
     },
     {
       "code": "K711FX",
@@ -2317,7 +2008,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1840
+      "sortOrder": 1400
     },
     {
       "code": "K711FX.250",
@@ -2326,7 +2017,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1850
+      "sortOrder": 1410
     },
     {
       "code": "K711S",
@@ -2339,7 +2030,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1860
+      "sortOrder": 1420
     },
     {
       "code": "K711T",
@@ -2355,7 +2046,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1870
+      "sortOrder": 1430
     },
     {
       "code": "K711TS",
@@ -2368,7 +2059,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1880
+      "sortOrder": 1440
     },
     {
       "code": "K711W",
@@ -2377,7 +2068,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1890
+      "sortOrder": 1450
     },
     {
       "code": "K711WX",
@@ -2386,7 +2077,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1900
+      "sortOrder": 1460
     },
     {
       "code": "K711X",
@@ -2400,7 +2091,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1910
+      "sortOrder": 1470
     },
     {
       "code": "K711XS",
@@ -2413,7 +2104,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1920
+      "sortOrder": 1480
     },
     {
       "code": "K712S",
@@ -2427,7 +2118,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1930
+      "sortOrder": 1490
     },
     {
       "code": "K712X",
@@ -2446,7 +2137,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 1940
+      "sortOrder": 1500
     },
     {
       "code": "K712XF",
@@ -2459,7 +2150,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1950
+      "sortOrder": 1510
     },
     {
       "code": "K713",
@@ -2467,7 +2158,7 @@
       "sizes": [
         "50 mm"
       ],
-      "sortOrder": 1960
+      "sortOrder": 1520
     },
     {
       "code": "K714",
@@ -2481,7 +2172,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 1970
+      "sortOrder": 1530
     },
     {
       "code": "K714L",
@@ -2493,7 +2184,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1980
+      "sortOrder": 1540
     },
     {
       "code": "K714LX",
@@ -2504,7 +2195,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 1990
+      "sortOrder": 1550
     },
     {
       "code": "K714X",
@@ -2518,7 +2209,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 2000
+      "sortOrder": 1560
     },
     {
       "code": "K715",
@@ -2532,7 +2223,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 2010
+      "sortOrder": 1570
     },
     {
       "code": "K715LX",
@@ -2542,7 +2233,7 @@
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 2020
+      "sortOrder": 1580
     },
     {
       "code": "K715X",
@@ -2556,7 +2247,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 2030
+      "sortOrder": 1590
     },
     {
       "code": "K716X",
@@ -2578,7 +2269,7 @@
         "900 mm",
         "1000 mm"
       ],
-      "sortOrder": 2040
+      "sortOrder": 1600
     },
     {
       "code": "K801",
@@ -2594,7 +2285,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 2050
+      "sortOrder": 1610
     },
     {
       "code": "K802",
@@ -2610,7 +2301,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 2060
+      "sortOrder": 1620
     },
     {
       "code": "K804",
@@ -2623,7 +2314,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 2070
+      "sortOrder": 1630
     },
     {
       "code": "K804.E",
@@ -2633,7 +2324,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 2080
+      "sortOrder": 1640
     },
     {
       "code": "K901-CHG",
@@ -2641,7 +2332,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2090
+      "sortOrder": 1650
     },
     {
       "code": "K901-CHS",
@@ -2649,7 +2340,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2100
+      "sortOrder": 1660
     },
     {
       "code": "K901D-G",
@@ -2657,7 +2348,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 2110
+      "sortOrder": 1670
     },
     {
       "code": "K901D-S",
@@ -2665,7 +2356,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 2120
+      "sortOrder": 1680
     },
     {
       "code": "K901G",
@@ -2673,7 +2364,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2130
+      "sortOrder": 1690
     },
     {
       "code": "K901G-E",
@@ -2681,7 +2372,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2140
+      "sortOrder": 1700
     },
     {
       "code": "K901S",
@@ -2689,7 +2380,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2150
+      "sortOrder": 1710
     },
     {
       "code": "K901S-E",
@@ -2697,7 +2388,7 @@
       "sizes": [
         "80 mm"
       ],
-      "sortOrder": 2160
+      "sortOrder": 1720
     },
     {
       "code": "K902-SS",
@@ -2705,7 +2396,7 @@
       "sizes": [
         "63 mm"
       ],
-      "sortOrder": 2170
+      "sortOrder": 1730
     },
     {
       "code": "K903G",
@@ -2713,7 +2404,7 @@
       "sizes": [
         "63 mm"
       ],
-      "sortOrder": 2180
+      "sortOrder": 1740
     },
     {
       "code": "K903S",
@@ -2721,7 +2412,7 @@
       "sizes": [
         "63 mm"
       ],
-      "sortOrder": 2190
+      "sortOrder": 1750
     },
     {
       "code": "K904",
@@ -2729,7 +2420,7 @@
       "sizes": [
         "25 mm"
       ],
-      "sortOrder": 2200
+      "sortOrder": 1760
     },
     {
       "code": "K904-S",
@@ -2739,7 +2430,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 2210
+      "sortOrder": 1770
     },
     {
       "code": "K905",
@@ -2748,7 +2439,7 @@
         "25 mm",
         "50 mm"
       ],
-      "sortOrder": 2220
+      "sortOrder": 1780
     },
     {
       "code": "K906G",
@@ -2756,7 +2447,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2230
+      "sortOrder": 1790
     },
     {
       "code": "K906S",
@@ -2764,7 +2455,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2240
+      "sortOrder": 1800
     },
     {
       "code": "K907",
@@ -2774,7 +2465,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 2250
+      "sortOrder": 1810
     },
     {
       "code": "K908-AR",
@@ -2782,7 +2473,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2260
+      "sortOrder": 1820
     },
     {
       "code": "K908-FR",
@@ -2790,7 +2481,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2270
+      "sortOrder": 1830
     },
     {
       "code": "K908.I-BP",
@@ -2798,7 +2489,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2280
+      "sortOrder": 1840
     },
     {
       "code": "K908.I-BS",
@@ -2806,7 +2497,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2290
+      "sortOrder": 1850
     },
     {
       "code": "K908.I-BU",
@@ -2814,7 +2505,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2300
+      "sortOrder": 1860
     },
     {
       "code": "K908.U-BP",
@@ -2822,7 +2513,7 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2310
+      "sortOrder": 1870
     },
     {
       "code": "K908.U-BS",
@@ -2830,7 +2521,7 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2320
+      "sortOrder": 1880
     },
     {
       "code": "K908.U-BU",
@@ -2838,7 +2529,7 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2330
+      "sortOrder": 1890
     },
     {
       "code": "K908P",
@@ -2846,7 +2537,7 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2340
+      "sortOrder": 1900
     },
     {
       "code": "K908S",
@@ -2854,7 +2545,7 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2350
+      "sortOrder": 1910
     },
     {
       "code": "K908U",
@@ -2862,47 +2553,47 @@
       "sizes": [
         "15 mm"
       ],
-      "sortOrder": 2360
+      "sortOrder": 1920
     },
     {
       "code": "K909-CG15",
-      "name": "KARTAR 63MM (CP) FIRE HOSE PIPE AS PER IS:8423 ISI MARKED WITH GM COUPLING",
+      "name": "KARTAR (CP) FIRE HOSE PIPE AS PER IS:8423 ISI MARKED WITH GM COUPLING",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2370
+      "sortOrder": 1930
     },
     {
       "code": "K909-CG30",
-      "name": "KARTAR 63MM (CP) FIRE HOSE PIPE 30 MTR AS PER IS:8423 ISI MARKED WITH GM COUPLING",
+      "name": "KARTAR (CP) FIRE HOSE PIPE 30 MTR AS PER IS:8423 ISI MARKED WITH GM COUPLING",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2380
+      "sortOrder": 1940
     },
     {
       "code": "K909-CP.",
-      "name": "KARTAR 63MM (CP) CONTROLLED PERCOLATING HOSE PIPE FIRE HOSE PIPE AS IS:8423",
+      "name": "KARTAR (CP) CONTROLLED PERCOLATING HOSE PIPE FIRE HOSE PIPE AS IS:8423",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2390
+      "sortOrder": 1950
     },
     {
       "code": "K909-CS15",
-      "name": "KARTAR 63MM (CP) FIRE HOSE PIPE AS PER IS:8423 ISI MARKED WITH SS COUPLING",
+      "name": "KARTAR (CP) FIRE HOSE PIPE AS PER IS:8423 ISI MARKED WITH SS COUPLING",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2400
+      "sortOrder": 1960
     },
     {
       "code": "K909-CS30",
-      "name": "KARTAR 63MM (CP) FIRE HOSE PIPE 30 MTR AS PER IS:8423 ISI MARKED WITH SS COUPLING",
+      "name": "KARTAR (CP) FIRE HOSE PIPE 30 MTR AS PER IS:8423 ISI MARKED WITH SS COUPLING",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2410
+      "sortOrder": 1970
     },
     {
       "code": "K909-R15G",
@@ -2910,7 +2601,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2420
+      "sortOrder": 1980
     },
     {
       "code": "K909-R15S",
@@ -2918,7 +2609,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2430
+      "sortOrder": 1990
     },
     {
       "code": "K909-R20G",
@@ -2926,7 +2617,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2440
+      "sortOrder": 2000
     },
     {
       "code": "K909-R30G",
@@ -2934,7 +2625,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2450
+      "sortOrder": 2010
     },
     {
       "code": "K909-R30S",
@@ -2942,15 +2633,15 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2460
+      "sortOrder": 2020
     },
     {
       "code": "K909-RA.",
-      "name": "KARTAR 63MM (RRL) REINFORCED RUBBER LINED FIRE HOSE PIPE AS IS:636 TYPE 'A'",
+      "name": "KARTAR (RRL) REINFORCED RUBBER LINED FIRE HOSE PIPE AS IS:636 TYPE 'A'",
       "sizes": [
-        "N/A"
+        "63 mm"
       ],
-      "sortOrder": 2470
+      "sortOrder": 2030
     },
     {
       "code": "K909-RT-2.15G",
@@ -2958,7 +2649,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2480
+      "sortOrder": 2040
     },
     {
       "code": "K909-RT-2.15S",
@@ -2966,7 +2657,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2490
+      "sortOrder": 2050
     },
     {
       "code": "K909-RT-2.30G",
@@ -2974,7 +2665,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2500
+      "sortOrder": 2060
     },
     {
       "code": "K909-RT-2.30S",
@@ -2982,7 +2673,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2510
+      "sortOrder": 2070
     },
     {
       "code": "K909-RT-3.15G",
@@ -2990,7 +2681,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2520
+      "sortOrder": 2080
     },
     {
       "code": "K909-RT-3.15S",
@@ -2998,7 +2689,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2530
+      "sortOrder": 2090
     },
     {
       "code": "K909-RT-3.30G",
@@ -3006,7 +2697,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2540
+      "sortOrder": 2100
     },
     {
       "code": "K909-RT-3.30S",
@@ -3014,7 +2705,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2550
+      "sortOrder": 2110
     },
     {
       "code": "K910-2",
@@ -3022,7 +2713,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2560
+      "sortOrder": 2120
     },
     {
       "code": "K910-2G",
@@ -3030,7 +2721,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2570
+      "sortOrder": 2130
     },
     {
       "code": "K910-3",
@@ -3038,7 +2729,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2580
+      "sortOrder": 2140
     },
     {
       "code": "K910-3G",
@@ -3046,7 +2737,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2590
+      "sortOrder": 2150
     },
     {
       "code": "K910-4",
@@ -3054,7 +2745,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2600
+      "sortOrder": 2160
     },
     {
       "code": "K910-4G",
@@ -3062,7 +2753,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2610
+      "sortOrder": 2170
     },
     {
       "code": "K910-CV",
@@ -3071,7 +2762,7 @@
         "50 mm",
         "63 mm"
       ],
-      "sortOrder": 2620
+      "sortOrder": 2180
     },
     {
       "code": "K910-CVS",
@@ -3080,7 +2771,7 @@
         "50 mm",
         "63 mm"
       ],
-      "sortOrder": 2630
+      "sortOrder": 2190
     },
     {
       "code": "K910G-2E",
@@ -3088,7 +2779,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2640
+      "sortOrder": 2200
     },
     {
       "code": "K910G-2EG",
@@ -3096,7 +2787,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2650
+      "sortOrder": 2210
     },
     {
       "code": "K910G-4E",
@@ -3104,7 +2795,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2660
+      "sortOrder": 2220
     },
     {
       "code": "K910S-2",
@@ -3112,7 +2803,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2670
+      "sortOrder": 2230
     },
     {
       "code": "K910S-2E",
@@ -3120,7 +2811,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2680
+      "sortOrder": 2240
     },
     {
       "code": "K910S-2EG",
@@ -3128,7 +2819,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2690
+      "sortOrder": 2250
     },
     {
       "code": "K910S-2G",
@@ -3136,7 +2827,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2700
+      "sortOrder": 2260
     },
     {
       "code": "K910S-3",
@@ -3144,7 +2835,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2710
+      "sortOrder": 2270
     },
     {
       "code": "K910S-3G",
@@ -3152,7 +2843,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2720
+      "sortOrder": 2280
     },
     {
       "code": "K910S-4",
@@ -3160,7 +2851,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2730
+      "sortOrder": 2290
     },
     {
       "code": "K910S-4E",
@@ -3168,7 +2859,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2740
+      "sortOrder": 2300
     },
     {
       "code": "K910S-4EG",
@@ -3176,7 +2867,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2750
+      "sortOrder": 2310
     },
     {
       "code": "K910S-4G",
@@ -3184,7 +2875,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2760
+      "sortOrder": 2320
     },
     {
       "code": "K911-AL",
@@ -3192,7 +2883,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 2770
+      "sortOrder": 2330
     },
     {
       "code": "K911-GM",
@@ -3200,55 +2891,39 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 2780
+      "sortOrder": 2340
     },
     {
       "code": "K912C.ALL.40",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM X 40MTR LONG THERMOPLASTIC HOSE AS PER IS:12585",
+      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH LONG THERMOPLASTIC HOSE AS PER IS:12585",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 2790
+      "sortOrder": 2350
     },
     {
       "code": "K912C.ALL.40.R",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM X 40MTR RUBBER HOSE ISI MARKED AS PER IS:444",
+      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH RUBBER HOSE ISI MARKED AS PER IS:444",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 2800
+      "sortOrder": 2360
     },
     {
-      "code": "K912C.ALL30.R",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM x 30MTR RUBBER HOSE ISI MARKED TO IS: 444",
+      "code": "K912C.ALL3",
+      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH RUBBER HOSE ISI MARKED TO IS: 444",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 2810
-    },
-    {
-      "code": "K912C.ALL36.R",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM x 36MTR RUBBER HOSE ISI MARKED TO IS: 444",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 2820
+      "sortOrder": 2370
     },
     {
       "code": "K912CG.ALL",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM X 30MTR LENGTH THERMO PLASTIC HOSE WITH 3/4 GM SHUT OFF NOZZLE",
+      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH LENGTH THERMO PLASTIC HOSE WITH 3/4 GM SHUT OFF NOZZLE",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 2830
-    },
-    {
-      "code": "K912CG.ALL(36)",
-      "name": "KARTAR FIRE HOSE REEL (COMPACT TYPE) WITH 20MM X 36MTR LENGTH THERMO PLASTIC HOSE WITH 3/4 GM SHUT OFF NOZZLE",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 2840
+      "sortOrder": 2380
     },
     {
       "code": "K912M-36MTR",
@@ -3256,7 +2931,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2850
+      "sortOrder": 2390
     },
     {
       "code": "K912M-40MTR",
@@ -3264,7 +2939,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2860
+      "sortOrder": 2400
     },
     {
       "code": "K912M-D",
@@ -3272,7 +2947,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2870
+      "sortOrder": 2410
     },
     {
       "code": "K912MG-ALL",
@@ -3280,23 +2955,15 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2880
+      "sortOrder": 2420
     },
     {
       "code": "K912MG-ALL.R",
-      "name": "KARTAR FIRE HOSE REEL (MALAYSIAN TYPE) WITH RUBBER HOSE AS PER IS:444 (TYPE-1) ISI MARKED WITH BRASS 3/4 SHUT OF NOZZLE (HYDRAULICALLY CRIMPED) - 20 MM X 30 MTRS",
+      "name": "KARTAR FIRE HOSE REEL (MALAYSIAN TYPE) WITH RUBBER HOSE AS PER IS:444 (TYPE-1) ISI MARKED WITH BRASS 3/4 SHUT OF NOZZLE (HYDRAULICALLY CRIMPED)",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 2890
-    },
-    {
-      "code": "K912MG-ALL.R(36)",
-      "name": "KARTAR FIRE HOSE REEL (MALAYSIAN TYPE) WITH RUBBER HOSE AS PER IS:444 (TYPE-1) ISI MARKED WITH BRASS 3/4 SHUT OF NOZZLE (HYDRAULICALLY CRIMPED) - 20MM X 36 MTRS",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 2900
+      "sortOrder": 2430
     },
     {
       "code": "K913-H20(I)",
@@ -3304,7 +2971,7 @@
       "sizes": [
         "20 mm"
       ],
-      "sortOrder": 2910
+      "sortOrder": 2440
     },
     {
       "code": "K913-H20(II)",
@@ -3312,7 +2979,7 @@
       "sizes": [
         "20 mm"
       ],
-      "sortOrder": 2920
+      "sortOrder": 2450
     },
     {
       "code": "K913-H25",
@@ -3320,7 +2987,7 @@
       "sizes": [
         "25 mm"
       ],
-      "sortOrder": 2930
+      "sortOrder": 2460
     },
     {
       "code": "K913-R20",
@@ -3328,15 +2995,15 @@
       "sizes": [
         "20 mm"
       ],
-      "sortOrder": 2940
+      "sortOrder": 2470
     },
     {
       "code": "K914-B",
-      "name": "Kartar Brass Shutt Off Nozzle With 15mm Brass Ball Valve 3/4",
+      "name": "Kartar Brass Shutt Off Nozzle With Brass Ball Valve 3/4",
       "sizes": [
-        "N/A"
+        "15 mm"
       ],
-      "sortOrder": 2950
+      "sortOrder": 2480
     },
     {
       "code": "K914-P",
@@ -3344,7 +3011,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 2960
+      "sortOrder": 2490
     },
     {
       "code": "K915",
@@ -3356,7 +3023,7 @@
         "1500 mm",
         "1800 mm"
       ],
-      "sortOrder": 2970
+      "sortOrder": 2500
     },
     {
       "code": "K915B",
@@ -3367,7 +3034,7 @@
         "1200 mm",
         "1500 mm"
       ],
-      "sortOrder": 2980
+      "sortOrder": 2510
     },
     {
       "code": "K916",
@@ -3384,7 +3051,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 2990
+      "sortOrder": 2520
     },
     {
       "code": "K918-D",
@@ -3392,7 +3059,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3000
+      "sortOrder": 2530
     },
     {
       "code": "K918-S1",
@@ -3400,7 +3067,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3010
+      "sortOrder": 2540
     },
     {
       "code": "K918-S2",
@@ -3408,7 +3075,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3020
+      "sortOrder": 2550
     },
     {
       "code": "K918D-FRP",
@@ -3416,7 +3083,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3030
+      "sortOrder": 2560
     },
     {
       "code": "K918F-S15",
@@ -3424,7 +3091,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3040
+      "sortOrder": 2570
     },
     {
       "code": "K918F-S30",
@@ -3432,7 +3099,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3050
+      "sortOrder": 2580
     },
     {
       "code": "K919",
@@ -3440,7 +3107,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3060
+      "sortOrder": 2590
     },
     {
       "code": "K919C",
@@ -3448,7 +3115,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3070
+      "sortOrder": 2600
     },
     {
       "code": "K920.HV",
@@ -3456,7 +3123,7 @@
       "sizes": [
         "3/4\" BSP"
       ],
-      "sortOrder": 3080
+      "sortOrder": 2610
     },
     {
       "code": "K920.HVS",
@@ -3464,7 +3131,7 @@
       "sizes": [
         "3/4\" BSP"
       ],
-      "sortOrder": 3090
+      "sortOrder": 2620
     },
     {
       "code": "K920.MV",
@@ -3472,7 +3139,7 @@
       "sizes": [
         "1/2\" BSP"
       ],
-      "sortOrder": 3100
+      "sortOrder": 2630
     },
     {
       "code": "K920.WCH",
@@ -3480,7 +3147,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3110
+      "sortOrder": 2640
     },
     {
       "code": "K920.WCM",
@@ -3488,7 +3155,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3120
+      "sortOrder": 2650
     },
     {
       "code": "K921",
@@ -3496,7 +3163,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3130
+      "sortOrder": 2660
     },
     {
       "code": "K922-TDV",
@@ -3507,7 +3174,7 @@
         "40 mm",
         "50 mm"
       ],
-      "sortOrder": 3140
+      "sortOrder": 2670
     },
     {
       "code": "K923",
@@ -3523,50 +3190,50 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 3150
+      "sortOrder": 2680
     },
     {
       "code": "K924-100-16",
-      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE - GLYCERIN FILLED) SS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 16 KG)",
+      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE - GLYCERIN FILLED) SS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 16)",
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 3160
+      "sortOrder": 2690
     },
     {
       "code": "K924-100-21",
-      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE - GLYCERIN FILLED) SS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 21 KG)",
+      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE - GLYCERIN FILLED) SS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 21)",
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 3170
+      "sortOrder": 2700
     },
     {
       "code": "K925-1",
-      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 10.6 KG)",
+      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 10.6)",
       "sizes": [
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 3180
+      "sortOrder": 2710
     },
     {
       "code": "K925-100-16",
-      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 16 KG)",
+      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 16)",
       "sizes": [
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 3190
+      "sortOrder": 2720
     },
     {
       "code": "K925-100-21",
-      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 21 KG)",
+      "name": "KARTAR PRESSURE GAUGE (BOURDON TYPE) MS BODY & BRASS INTERNALS,CONNECTION 3/8\" BSP (M) (PRESSURE 0 TO 21)",
       "sizes": [
         "100 mm",
         "150 mm"
       ],
-      "sortOrder": 3200
+      "sortOrder": 2730
     },
     {
       "code": "K931X",
@@ -3579,7 +3246,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3210
+      "sortOrder": 2740
     },
     {
       "code": "K932",
@@ -3593,7 +3260,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3220
+      "sortOrder": 2750
     },
     {
       "code": "K933",
@@ -3605,7 +3272,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3230
+      "sortOrder": 2760
     },
     {
       "code": "K934",
@@ -3619,7 +3286,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3240
+      "sortOrder": 2770
     },
     {
       "code": "K935",
@@ -3633,7 +3300,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3250
+      "sortOrder": 2780
     },
     {
       "code": "K936",
@@ -3647,7 +3314,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3260
+      "sortOrder": 2790
     },
     {
       "code": "K937",
@@ -3661,7 +3328,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3270
+      "sortOrder": 2800
     },
     {
       "code": "K938",
@@ -3677,7 +3344,7 @@
         "80 mm",
         "100 mm"
       ],
-      "sortOrder": 3280
+      "sortOrder": 2810
     },
     {
       "code": "K939",
@@ -3691,7 +3358,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3290
+      "sortOrder": 2820
     },
     {
       "code": "K940",
@@ -3705,7 +3372,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3300
+      "sortOrder": 2830
     },
     {
       "code": "K941",
@@ -3717,7 +3384,7 @@
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 3310
+      "sortOrder": 2840
     },
     {
       "code": "K944",
@@ -3725,7 +3392,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3320
+      "sortOrder": 2850
     },
     {
       "code": "K945",
@@ -3735,7 +3402,7 @@
         "20 mm",
         "25 mm"
       ],
-      "sortOrder": 3330
+      "sortOrder": 2860
     },
     {
       "code": "K970.MAP50",
@@ -3747,7 +3414,7 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3340
+      "sortOrder": 2870
     },
     {
       "code": "K970.MAP90",
@@ -3759,7 +3426,7 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3350
+      "sortOrder": 2880
     },
     {
       "code": "K971",
@@ -3768,7 +3435,7 @@
         "25 kg",
         "50 kg"
       ],
-      "sortOrder": 3360
+      "sortOrder": 2890
     },
     {
       "code": "K971.MAP90",
@@ -3777,7 +3444,7 @@
         "25 kg",
         "50 kg"
       ],
-      "sortOrder": 3370
+      "sortOrder": 2900
     },
     {
       "code": "K972.CT",
@@ -3787,7 +3454,7 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3380
+      "sortOrder": 2910
     },
     {
       "code": "K972.SP",
@@ -3797,7 +3464,7 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3390
+      "sortOrder": 2920
     },
     {
       "code": "K973",
@@ -3806,7 +3473,7 @@
         "2 kg",
         "4.5 kg"
       ],
-      "sortOrder": 3400
+      "sortOrder": 2930
     },
     {
       "code": "K974",
@@ -3815,7 +3482,7 @@
         "6.5 kg",
         "22.5 kg"
       ],
-      "sortOrder": 3410
+      "sortOrder": 2940
     },
     {
       "code": "K974-9KG",
@@ -3823,7 +3490,7 @@
       "sizes": [
         "9 kg"
       ],
-      "sortOrder": 3420
+      "sortOrder": 2950
     },
     {
       "code": "K975-9LTR",
@@ -3831,7 +3498,7 @@
       "sizes": [
         "9 ltr"
       ],
-      "sortOrder": 3430
+      "sortOrder": 2960
     },
     {
       "code": "K976-9LTR",
@@ -3839,7 +3506,7 @@
       "sizes": [
         "9 ltr"
       ],
-      "sortOrder": 3440
+      "sortOrder": 2970
     },
     {
       "code": "K977-45LTR",
@@ -3847,7 +3514,7 @@
       "sizes": [
         "45 ltr"
       ],
-      "sortOrder": 3450
+      "sortOrder": 2980
     },
     {
       "code": "K977W-45LTR",
@@ -3855,7 +3522,7 @@
       "sizes": [
         "45 ltr"
       ],
-      "sortOrder": 3460
+      "sortOrder": 2990
     },
     {
       "code": "K978-9LTR",
@@ -3863,7 +3530,7 @@
       "sizes": [
         "9 ltr"
       ],
-      "sortOrder": 3470
+      "sortOrder": 3000
     },
     {
       "code": "K979-9LTR",
@@ -3871,7 +3538,7 @@
       "sizes": [
         "9 ltr"
       ],
-      "sortOrder": 3480
+      "sortOrder": 3010
     },
     {
       "code": "K980.FK",
@@ -3881,51 +3548,37 @@
         "5 kg",
         "10 kg"
       ],
-      "sortOrder": 3490
+      "sortOrder": 3020
     },
     {
       "code": "K980.MAP50",
-      "name": "KARTAR MODULAR TYPE ABC POWDER (MAP-50) STORED PRESSURE CEILING MOUNTED PORTABLE FIRE EXTINGUISHER -",
+      "name": "KARTAR MODULAR TYPE ABC POWDER (MAP-50) STORED PRESSURE CEILING MOUNTED PORTABLE FIRE EXTINGUISHER",
       "sizes": [
         "2 kg",
         "5 kg",
         "10 kg"
       ],
-      "sortOrder": 3500
+      "sortOrder": 3030
     },
     {
       "code": "K980.MAP90",
-      "name": "KARTAR DRY CHEMICAL (ABC) POWDER, STORED PRESSURE TYPE MODULAR (CEILING MOUNTED ) FIRE EXTINGUISHER, FILLED WITH ISI MARKED ABC POWDER (MAP 90) AS PER IS: 4308 -",
+      "name": "KARTAR DRY CHEMICAL (ABC) POWDER, STORED PRESSURE TYPE MODULAR (CEILING MOUNTED) FIRE EXTINGUISHER, FILLED WITH ISI MARKED ABC POWDER (MAP 90) AS PER IS: 4308",
       "sizes": [
         "2 kg",
         "5 kg",
         "10 kg"
       ],
-      "sortOrder": 3510
+      "sortOrder": 3040
     },
     {
-      "code": "K980.WET.10KG",
-      "name": "KARTAR MODULAR K TYPE WET CHEMICAL STORED PRESSURE CEILING MOUNTED KITCHEN FIRE EXTINGUISHER SIZE 10KG",
+      "code": "K980.WET",
+      "name": "KARTAR MODULAR K TYPE WET CHEMICAL STORED PRESSURE CEILING MOUNTED KITCHEN FIRE EXTINGUISHER",
       "sizes": [
-        "N/A"
+        "2 kg",
+        "5 kg",
+        "10 kg"
       ],
-      "sortOrder": 3520
-    },
-    {
-      "code": "K980.WET.2KG",
-      "name": "KARTAR MODULAR K TYPE WET CHEMICAL STORED PRESSURE CEILING MOUNTED KITCHEN FIRE EXTINGUISHER SIZE 2KG",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 3530
-    },
-    {
-      "code": "K980.WET.5KG",
-      "name": "KARTAR MODULAR K TYPE WET CHEMICAL STORED PRESSURE CEILING MOUNTED KITCHEN FIRE EXTINGUISHER SIZE 5KG",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 3540
+      "sortOrder": 3050
     },
     {
       "code": "K981.MAP50",
@@ -3935,41 +3588,41 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3550
+      "sortOrder": 3060
     },
     {
       "code": "K981.MAP90",
-      "name": "KARTAR AUTO-PILOT TYPE ABC POWDER-MAP-90 SP FIRE EXT.",
+      "name": "KARTAR AUTO-PILOT TYPE ABC POWDER-MAP-90 SP FIRE EXT",
       "sizes": [
         "4 kg",
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3560
+      "sortOrder": 3070
     },
     {
       "code": "K982-1",
-      "name": "KARTAR FIRE SAFETY KIT - BASIC (K970.MAP50 - 1KG + K985.450ML + FIRE BLANKET)",
+      "name": "KARTAR FIRE SAFETY KIT - BASIC (K970.MAP50 - 1-kg + K985.450ML + FIRE BLANKET)",
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3570
+      "sortOrder": 3080
     },
     {
       "code": "K982-2",
-      "name": "KARTAR FIRE SAFETY KIT - STANDARD (K970.MAP90 - 1KG + K985.450ML + FIRE BLANKET + SMOKE DETECTOR)",
+      "name": "KARTAR FIRE SAFETY KIT - STANDARD (K970.MAP90 - 1-kg + K985.450ML + FIRE BLANKET + SMOKE DETECTOR)",
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3580
+      "sortOrder": 3090
     },
     {
       "code": "K982-3",
-      "name": "KARTAR FIRE SAFETY KIT - PREMIUM (K970.MAP90 - 2KG + K985.450ML + FIRE BLANKET + SMOKE DETECTOR + GAS DETECTOR)",
+      "name": "KARTAR FIRE SAFETY KIT - PREMIUM (K970.MAP90 - 2-kg + K985.450ML + FIRE BLANKET + SMOKE DETECTOR + GAS DETECTOR)",
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3590
+      "sortOrder": 3100
     },
     {
       "code": "K983.FK",
@@ -3979,15 +3632,15 @@
         "4 kg",
         "6 kg"
       ],
-      "sortOrder": 3600
+      "sortOrder": 3110
     },
     {
       "code": "K984CSS.SS-1KG",
-      "name": "KARTAR SUPRESSION SYTEM WITH DLP VALVE CONTAINER IN SS WITH COMPLETE SET INCLUDING HEAT SENSING TUBE & REQ. ACC.-1 KG, FK-5-1-12 CLEAN AGENT CE MARKED FIRE EXTINGUISHER",
+      "name": "KARTAR SUPRESSION SYTEM WITH DLP VALVE CONTAINER IN SS WITH COMPLETE SET INCLUDING HEAT SENSING TUBE & REQ. ACC.-1-kg, FK-5-1-12 CLEAN AGENT CE MARKED FIRE EXTINGUISHER",
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3610
+      "sortOrder": 3120
     },
     {
       "code": "K986",
@@ -3997,39 +3650,18 @@
         "6 kg",
         "9 kg"
       ],
-      "sortOrder": 3620
+      "sortOrder": 3130
     },
     {
-      "code": "K987.2LTR",
-      "name": "KARTAR WET CHEMICL (CLASS F) STORED PRESSURE TYPE PORTABLE K TYPE KITCHEN FIRE EXTINGUISHER SIZE 2LTR",
+      "code": "K987",
+      "name": "KARTAR WET CHEMICL (CLASS F) STORED PRESSURE TYPE PORTABLE K TYPE KITCHEN FIRE EXTINGUISHER",
       "sizes": [
-        "N/A"
+        "2 ltr",
+        "4 ltr",
+        "6 ltr",
+        "9 ltr"
       ],
-      "sortOrder": 3630
-    },
-    {
-      "code": "K987.4LTR",
-      "name": "KARTAR WET CHEMICL (CLASS F) STORED PRESSURE TYPE PORTABLE K TYPE KITCHEN FIRE EXTINGUISHER SIZE 4LTR",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 3640
-    },
-    {
-      "code": "K987.6LTR",
-      "name": "KARTAR WET CHEMICL (CLASS F) STORED PRESSURE TYPE PORTABLE K TYPE KITCHEN FIRE EXTINGUISHER SIZE 6LTR",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 3650
-    },
-    {
-      "code": "K987.9LTR",
-      "name": "KARTAR WET CHEMICL (CLASS F) STORED PRESSURE TYPE PORTABLE K TYPE KITCHEN FIRE EXTINGUISHER SIZE 9LTR",
-      "sizes": [
-        "N/A"
-      ],
-      "sortOrder": 3660
+      "sortOrder": 3140
     },
     {
       "code": "K988",
@@ -4040,15 +3672,15 @@
         "6 ltr",
         "9 ltr"
       ],
-      "sortOrder": 3670
+      "sortOrder": 3150
     },
     {
       "code": "K988.BKT",
-      "name": "KARTAR FIRE BLANKET- FIBREGLASS MATERIAL WHITE COLORED SIZE (1M X 2M)",
+      "name": "KARTAR FIRE BLANKET- FIBREGLASS MATERIAL WHITE COLORED",
       "sizes": [
-        "N/A"
+        "1 x 2 m"
       ],
-      "sortOrder": 3680
+      "sortOrder": 3160
     },
     {
       "code": "K988.GLD",
@@ -4056,7 +3688,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3690
+      "sortOrder": 3170
     },
     {
       "code": "K988.SD",
@@ -4064,7 +3696,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3700
+      "sortOrder": 3180
     },
     {
       "code": "K9S01-G",
@@ -4072,7 +3704,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3710
+      "sortOrder": 3190
     },
     {
       "code": "K9S01-S",
@@ -4080,7 +3712,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3720
+      "sortOrder": 3200
     },
     {
       "code": "K9S02-G",
@@ -4088,7 +3720,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3730
+      "sortOrder": 3210
     },
     {
       "code": "K9S02-S",
@@ -4096,7 +3728,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3740
+      "sortOrder": 3220
     },
     {
       "code": "K9S03-G",
@@ -4104,7 +3736,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3750
+      "sortOrder": 3230
     },
     {
       "code": "K9S03-S",
@@ -4112,7 +3744,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3760
+      "sortOrder": 3240
     },
     {
       "code": "K9S04-G",
@@ -4120,7 +3752,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3770
+      "sortOrder": 3250
     },
     {
       "code": "K9S04-S",
@@ -4128,7 +3760,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3780
+      "sortOrder": 3260
     },
     {
       "code": "K9S05-G",
@@ -4136,7 +3768,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3790
+      "sortOrder": 3270
     },
     {
       "code": "K9S05-S",
@@ -4144,7 +3776,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3800
+      "sortOrder": 3280
     },
     {
       "code": "K9S06-GM",
@@ -4152,7 +3784,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3810
+      "sortOrder": 3290
     },
     {
       "code": "K9S06-SS",
@@ -4160,7 +3792,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3820
+      "sortOrder": 3300
     },
     {
       "code": "K9S07",
@@ -4168,7 +3800,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3830
+      "sortOrder": 3310
     },
     {
       "code": "K9S08",
@@ -4176,7 +3808,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3840
+      "sortOrder": 3320
     },
     {
       "code": "K9S09",
@@ -4184,7 +3816,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3850
+      "sortOrder": 3330
     },
     {
       "code": "K9S10",
@@ -4192,7 +3824,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3860
+      "sortOrder": 3340
     },
     {
       "code": "K9S11",
@@ -4200,7 +3832,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3870
+      "sortOrder": 3350
     },
     {
       "code": "K9S12",
@@ -4208,7 +3840,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3880
+      "sortOrder": 3360
     },
     {
       "code": "K9S12.N",
@@ -4216,7 +3848,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3890
+      "sortOrder": 3370
     },
     {
       "code": "K9S13",
@@ -4224,7 +3856,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3900
+      "sortOrder": 3380
     },
     {
       "code": "K9S14",
@@ -4232,7 +3864,7 @@
       "sizes": [
         "N/A"
       ],
-      "sortOrder": 3910
+      "sortOrder": 3390
     },
     {
       "code": "KCI-S1",
@@ -4253,7 +3885,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 3920
+      "sortOrder": 3400
     },
     {
       "code": "KCI-S2",
@@ -4274,7 +3906,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 3930
+      "sortOrder": 3410
     },
     {
       "code": "KCI-S3",
@@ -4295,7 +3927,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 3940
+      "sortOrder": 3420
     },
     {
       "code": "KCI-S4",
@@ -4306,7 +3938,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 3950
+      "sortOrder": 3430
     },
     {
       "code": "KCI-S5",
@@ -4317,7 +3949,7 @@
         "125 mm",
         "150 mm"
       ],
-      "sortOrder": 3960
+      "sortOrder": 3440
     },
     {
       "code": "KCI-S7-G",
@@ -4333,7 +3965,7 @@
         "250 mm",
         "300 mm"
       ],
-      "sortOrder": 3970
+      "sortOrder": 3450
     },
     {
       "code": "KCI-S7-R",
@@ -4346,79 +3978,79 @@
         "200 mm",
         "250 mm"
       ],
-      "sortOrder": 3980
+      "sortOrder": 3460
     },
     {
       "code": "KSPL.535",
-      "name": "KARTAR FIRE HOSE REEL DRUM SWINGING TYPE WITH 20 MM X 40 MTR RUBBER HOSE IS:444 ALONG WITH CONNECTING PIPE 1 MTR LONG",
+      "name": "KARTAR FIRE HOSE REEL DRUM SWINGING TYPE WITH RUBBER HOSE IS:444 ALONG WITH CONNECTING PIPE 1 MTR LONG",
       "sizes": [
-        "N/A"
+        "20 mm"
       ],
-      "sortOrder": 3990
+      "sortOrder": 3470
     },
     {
       "code": "KVS-80 001",
-      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE UP ARROW) 30 X 10 CM",
+      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE UP ARROW)",
       "sizes": [
-        "N/A"
+        "30 x 10 cm"
       ],
-      "sortOrder": 4000
+      "sortOrder": 3480
     },
     {
       "code": "KVS-80 003",
-      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE ARROW) 30 X 10 CM",
+      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE ARROW)",
       "sizes": [
-        "N/A"
+        "30 x 10 cm"
       ],
-      "sortOrder": 4010
+      "sortOrder": 3490
     },
     {
       "code": "KVS-80 005",
-      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE DOWN ARROW) 30 X 10 CM",
+      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING RIGHT SIDE DOWN ARROW)",
       "sizes": [
-        "N/A"
+        "30 x 10 cm"
       ],
-      "sortOrder": 4020
+      "sortOrder": 3500
     },
     {
       "code": "KVS-80 008",
-      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING LEFT SIDE ARROW) 30 X 10 CM",
+      "name": "KARTAR SIGNAGE - FIRE EXIT (MAN RUNNING LEFT SIDE ARROW)",
       "sizes": [
-        "N/A"
+        "30 x 10 cm"
       ],
-      "sortOrder": 4030
+      "sortOrder": 3510
     },
     {
       "code": "KVS-80 065",
-      "name": "KARTAR SIGNAGE FOR EMERGENCY EXIT 15 X 40 CM",
+      "name": "KARTAR SIGNAGE FOR EMERGENCY EXIT",
       "sizes": [
-        "N/A"
+        "15 x 40 cm"
       ],
-      "sortOrder": 4040
+      "sortOrder": 3520
     },
     {
       "code": "KVS-80 066",
-      "name": "KARTAR SIGNAGE FOR EXIT 30 X 10 CM",
+      "name": "KARTAR SIGNAGE FOR EXIT",
       "sizes": [
-        "N/A"
+        "30 x 10 cm"
       ],
-      "sortOrder": 4050
+      "sortOrder": 3530
     },
     {
       "code": "KVS-80 405",
-      "name": "KARTAR SIGNAGE FOR ASSEMBLY POINT 30 X 40 CM",
+      "name": "KARTAR SIGNAGE FOR ASSEMBLY POINT",
       "sizes": [
-        "N/A"
+        "30 x 40 cm"
       ],
-      "sortOrder": 4060
+      "sortOrder": 3540
     },
     {
       "code": "KVS-82 022",
-      "name": "KARTAR SIGNAGE FOR FIRE EXTINGUISHER 15 X 20 CM",
+      "name": "KARTAR SIGNAGE FOR FIRE EXTINGUISHER",
       "sizes": [
-        "N/A"
+        "15 x 20 cm"
       ],
-      "sortOrder": 4070
+      "sortOrder": 3550
     },
     {
       "code": "MC4",
@@ -4436,7 +4068,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 4080
+      "sortOrder": 3560
     },
     {
       "code": "SB11",
@@ -4452,7 +4084,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 4090
+      "sortOrder": 3570
     },
     {
       "code": "SB11.4E",
@@ -4460,7 +4092,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 4100
+      "sortOrder": 3580
     },
     {
       "code": "SB22",
@@ -4476,7 +4108,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 4110
+      "sortOrder": 3590
     },
     {
       "code": "SB45",
@@ -4492,7 +4124,7 @@
         "400 mm",
         "450 mm"
       ],
-      "sortOrder": 4120
+      "sortOrder": 3600
     },
     {
       "code": "SB45.4E",
@@ -4500,7 +4132,7 @@
       "sizes": [
         "100 mm"
       ],
-      "sortOrder": 4130
+      "sortOrder": 3610
     },
     {
       "code": "SB90",
@@ -4517,226 +4149,100 @@
         "450 mm",
         "500 mm"
       ],
-      "sortOrder": 4140
+      "sortOrder": 3620
     },
     {
       "code": "SB90.4E",
-      "name": "Kartar Isi Marked Di ( E ) D/S 90 Deg Bend",
+      "name": "Kartar Isi Marked Di (E) D/S 90 Deg Bend",
       "sizes": [
         "100 mm",
         "150 mm",
         "200 mm"
       ],
-      "sortOrder": 4150
+      "sortOrder": 3630
     },
     {
-      "code": "ST1010",
-      "name": "Kartar Isi Marked Di A/S Tee 250mmx",
+      "code": "ST1",
+      "name": "KARTAR DI A/S TEE",
       "sizes": [
-        "80 mm",
-        "100 mm",
-        "150 mm",
-        "200 mm",
-        "250 mm"
+        "300 x 150 mm",
+        "300 x 250 mm",
+        "350 x 300 mm",
+        "350 x 350 mm",
+        "400 x 300 mm",
+        "400 x 400 mm",
+        "450 x 250 mm",
+        "450 x 300 mm",
+        "450 x 450 mm"
       ],
-      "sortOrder": 4160
-    },
-    {
-      "code": "ST1212",
-      "name": "KARTAR DI A/S TEE 300MMX",
-      "sizes": [
-        "150 mm",
-        "250 mm"
-      ],
-      "sortOrder": 4170
-    },
-    {
-      "code": "ST12124",
-      "name": "Kartar Isi Marked Di A/S Tee 300mmx",
-      "sizes": [
-        "100 mm",
-        "200 mm",
-        "300 mm"
-      ],
-      "sortOrder": 4180
-    },
-    {
-      "code": "ST14141",
-      "name": "KARTAR DI A/S TEE 350MMX",
-      "sizes": [
-        "300 mm",
-        "350 mm"
-      ],
-      "sortOrder": 4190
-    },
-    {
-      "code": "ST16161",
-      "name": "KARTAR DI A/S TEE 400MMX",
-      "sizes": [
-        "300 mm",
-        "400 mm"
-      ],
-      "sortOrder": 4200
-    },
-    {
-      "code": "ST18181",
-      "name": "KARTAR DI A/S TEE 450MMX",
-      "sizes": [
-        "250 mm",
-        "300 mm",
-        "450 mm"
-      ],
-      "sortOrder": 4210
-    },
-    {
-      "code": "ST333",
-      "name": "Kartar Isi Marked Di A/S Tee 80mmx",
-      "sizes": [
-        "80 mm"
-      ],
-      "sortOrder": 4220
-    },
-    {
-      "code": "ST44",
-      "name": "Kartar Isi Marked Di A/S Tee 100mmx",
-      "sizes": [
-        "80 mm",
-        "100 mm"
-      ],
-      "sortOrder": 4230
+      "sortOrder": 3640
     },
     {
       "code": "ST443.E",
-      "name": "Kartar Di A/S Tee (E) 100mm x 80mm",
+      "name": "Kartar Di A/S Tee (E)",
       "sizes": [
-        "N/A"
+        "100 x 80 mm",
+        "100 x 100 mm",
+        "150 x 100 mm",
+        "150 x 150 mm",
+        "200 x 200 mm"
       ],
-      "sortOrder": 4240
+      "sortOrder": 3650
     },
     {
-      "code": "ST444.E",
-      "name": "Kartar Di A/S Tee (E) 100mmx",
+      "code": "ST444",
+      "name": "Kartar Isi Marked Di A/S Tee",
       "sizes": [
-        "100 mm"
+        "80 x 80 mm",
+        "100 x 80 mm",
+        "100 x 100 mm",
+        "150 x 80 mm",
+        "150 x 100 mm",
+        "150 x 150 mm",
+        "200 x 80 mm",
+        "200 x 100 mm",
+        "200 x 150 mm",
+        "200 x 200 mm",
+        "250 x 80 mm",
+        "250 x 100 mm",
+        "250 x 150 mm",
+        "250 x 200 mm",
+        "250 x 250 mm",
+        "300 x 100 mm",
+        "300 x 200 mm",
+        "300 x 300 mm"
       ],
-      "sortOrder": 4250
+      "sortOrder": 3660
     },
     {
-      "code": "ST66",
-      "name": "Kartar Di A/S Tee (E) 150mmx",
+      "code": "STP",
+      "name": "Kartar Isi Marked Di D/S Taper",
       "sizes": [
-        "100 mm",
-        "150 mm"
+        "100 x 80 mm",
+        "150 x 80 mm",
+        "150 x 100 mm",
+        "200 x 100 mm",
+        "200 x 150 mm",
+        "250 x 150 mm",
+        "250 x 200 mm",
+        "300 x 100 mm",
+        "300 x 150 mm",
+        "300 x 200 mm",
+        "300 x 250 mm",
+        "350 x 250 mm",
+        "350 x 300 mm",
+        "400 x 350 mm",
+        "450 x 400 mm"
       ],
-      "sortOrder": 4260
-    },
-    {
-      "code": "ST664",
-      "name": "Kartar Isi Marked Di A/S Tee 150mmx",
-      "sizes": [
-        "80 mm",
-        "100 mm",
-        "150 mm"
-      ],
-      "sortOrder": 4270
-    },
-    {
-      "code": "ST88",
-      "name": "Kartar Isi Marked Di A/S Tee 200mmx",
-      "sizes": [
-        "80 mm",
-        "100 mm",
-        "150 mm",
-        "200 mm"
-      ],
-      "sortOrder": 4280
-    },
-    {
-      "code": "ST888.E",
-      "name": "Kartar Di A/S Tee (E) 200mmx",
-      "sizes": [
-        "200 mm"
-      ],
-      "sortOrder": 4290
-    },
-    {
-      "code": "STP10",
-      "name": "Kartar Isi Marked Di D/S Taper 250mmx",
-      "sizes": [
-        "150 mm",
-        "200 mm"
-      ],
-      "sortOrder": 4300
+      "sortOrder": 3670
     },
     {
       "code": "STP104",
-      "name": "KARTAR DI D/S TAPER 250MMX100MM",
+      "name": "KARTAR DI D/S TAPER",
       "sizes": [
-        "N/A"
+        "250 x 100 mm"
       ],
-      "sortOrder": 4310
-    },
-    {
-      "code": "STP12",
-      "name": "Kartar Isi Marked Di D/S Taper 300mmx",
-      "sizes": [
-        "100 mm",
-        "150 mm",
-        "200 mm",
-        "250 mm"
-      ],
-      "sortOrder": 4320
-    },
-    {
-      "code": "STP141",
-      "name": "Kartar Isi Marked Di D/S Taper 350mmx",
-      "sizes": [
-        "250 mm",
-        "300 mm"
-      ],
-      "sortOrder": 4330
-    },
-    {
-      "code": "STP1614",
-      "name": "Kartar Isi Marked Di D/S Taper 400mmx",
-      "sizes": [
-        "350 mm"
-      ],
-      "sortOrder": 4340
-    },
-    {
-      "code": "STP1816",
-      "name": "Kartar Isi Marked Di D/S Taper 450mmx",
-      "sizes": [
-        "400 mm"
-      ],
-      "sortOrder": 4350
-    },
-    {
-      "code": "STP43",
-      "name": "Kartar Isi Marked Di D/S Taper 100mmx",
-      "sizes": [
-        "80 mm"
-      ],
-      "sortOrder": 4360
-    },
-    {
-      "code": "STP6",
-      "name": "Kartar Isi Marked Di D/S Taper 150mmx",
-      "sizes": [
-        "80 mm",
-        "100 mm"
-      ],
-      "sortOrder": 4370
-    },
-    {
-      "code": "STP8",
-      "name": "Kartar Isi Marked Di D/S Taper 200mmx",
-      "sizes": [
-        "100 mm",
-        "150 mm"
-      ],
-      "sortOrder": 4380
+      "sortOrder": 3680
     },
     {
       "code": "TP4",
@@ -4754,7 +4260,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 4390
+      "sortOrder": 3690
     },
     {
       "code": "TYE",
@@ -4772,7 +4278,7 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 4400
+      "sortOrder": 3700
     },
     {
       "code": "TYN",
@@ -4790,37 +4296,30 @@
         "500 mm",
         "600 mm"
       ],
-      "sortOrder": 4410
+      "sortOrder": 3710
     },
     {
       "code": "YT444",
-      "name": "KARTAR DI A/S Y TEE 100MMX",
+      "name": "KARTAR DI A/S Y TEE",
       "sizes": [
-        "100 mm"
+        "100 x 100 mm",
+        "150 x 100 mm",
+        "150 x 150 mm"
       ],
-      "sortOrder": 4420
-    },
-    {
-      "code": "YT66",
-      "name": "KARTAR DI A/S Y TEE 150MMX",
-      "sizes": [
-        "100 mm",
-        "150 mm"
-      ],
-      "sortOrder": 4430
+      "sortOrder": 3720
     }
   ],
   "sizes": [
     {
-      "label": "N/A",
+      "label": "1 kg",
       "sortOrder": 10
     },
     {
-      "label": "1 kg",
+      "label": "1/2\" BSP",
       "sortOrder": 20
     },
     {
-      "label": "1/2\" BSP",
+      "label": "1 x 2 m",
       "sortOrder": 30
     },
     {
@@ -4884,128 +4383,337 @@
       "sortOrder": 180
     },
     {
-      "label": "20 mm",
+      "label": "15 x 20 cm",
       "sortOrder": 190
     },
     {
-      "label": "22.5 kg",
+      "label": "15 x 40 cm",
       "sortOrder": 200
     },
     {
-      "label": "25 kg",
+      "label": "20 mm",
       "sortOrder": 210
     },
     {
-      "label": "25 mm",
+      "label": "22.5 kg",
       "sortOrder": 220
     },
     {
-      "label": "32 mm",
+      "label": "25 kg",
       "sortOrder": 230
     },
     {
-      "label": "40 mm",
+      "label": "25 mm",
       "sortOrder": 240
     },
     {
-      "label": "45 ltr",
+      "label": "30 x 10 cm",
       "sortOrder": 250
     },
     {
-      "label": "50 kg",
+      "label": "30 x 40 cm",
       "sortOrder": 260
     },
     {
-      "label": "50 mm",
+      "label": "32 mm",
       "sortOrder": 270
     },
     {
-      "label": "63 mm",
+      "label": "40 mm",
       "sortOrder": 280
     },
     {
-      "label": "65 mm",
+      "label": "45 ltr",
       "sortOrder": 290
     },
     {
-      "label": "80 mm",
+      "label": "50 kg",
       "sortOrder": 300
     },
     {
-      "label": "100 mm",
+      "label": "50 mm",
       "sortOrder": 310
     },
     {
-      "label": "125 mm",
+      "label": "63 mm",
       "sortOrder": 320
     },
     {
-      "label": "150 mm",
+      "label": "65 mm",
       "sortOrder": 330
     },
     {
-      "label": "200 mm",
+      "label": "80 mm",
       "sortOrder": 340
     },
     {
-      "label": "250 mm",
+      "label": "80 x 50 mm",
       "sortOrder": 350
     },
     {
-      "label": "300 mm",
+      "label": "80 x 80 mm",
       "sortOrder": 360
     },
     {
-      "label": "350 mm",
+      "label": "100 mm",
       "sortOrder": 370
     },
     {
-      "label": "400 mm",
+      "label": "100 x 40 mm",
       "sortOrder": 380
     },
     {
-      "label": "450 mm",
+      "label": "100 x 50 mm",
       "sortOrder": 390
     },
     {
-      "label": "500 mm",
+      "label": "100 x 80 mm",
       "sortOrder": 400
     },
     {
-      "label": "600 mm",
+      "label": "100 x 100 mm",
       "sortOrder": 410
     },
     {
-      "label": "700 mm",
+      "label": "125 mm",
       "sortOrder": 420
     },
     {
-      "label": "750 mm",
+      "label": "125 x 50 mm",
       "sortOrder": 430
     },
     {
-      "label": "800 mm",
+      "label": "150 mm",
       "sortOrder": 440
     },
     {
-      "label": "900 mm",
+      "label": "150 x 40 mm",
       "sortOrder": 450
     },
     {
-      "label": "1000 mm",
+      "label": "150 x 50 mm",
       "sortOrder": 460
     },
     {
-      "label": "1200 mm",
+      "label": "150 x 80 mm",
       "sortOrder": 470
     },
     {
-      "label": "1500 mm",
+      "label": "150 x 100 mm",
       "sortOrder": 480
     },
     {
-      "label": "1800 mm",
+      "label": "150 x 150 mm",
       "sortOrder": 490
+    },
+    {
+      "label": "200 mm",
+      "sortOrder": 500
+    },
+    {
+      "label": "200–300 mm",
+      "sortOrder": 510
+    },
+    {
+      "label": "200 x 50 mm",
+      "sortOrder": 520
+    },
+    {
+      "label": "200 x 80 mm",
+      "sortOrder": 530
+    },
+    {
+      "label": "200 x 100 mm",
+      "sortOrder": 540
+    },
+    {
+      "label": "200 x 150 mm",
+      "sortOrder": 550
+    },
+    {
+      "label": "200 x 200 mm",
+      "sortOrder": 560
+    },
+    {
+      "label": "250 mm",
+      "sortOrder": 570
+    },
+    {
+      "label": "250–300 mm",
+      "sortOrder": 580
+    },
+    {
+      "label": "250 x 50 mm",
+      "sortOrder": 590
+    },
+    {
+      "label": "250 x 80 mm",
+      "sortOrder": 600
+    },
+    {
+      "label": "250 x 100 mm",
+      "sortOrder": 610
+    },
+    {
+      "label": "250 x 150 mm",
+      "sortOrder": 620
+    },
+    {
+      "label": "250 x 200 mm",
+      "sortOrder": 630
+    },
+    {
+      "label": "250 x 250 mm",
+      "sortOrder": 640
+    },
+    {
+      "label": "300 mm",
+      "sortOrder": 650
+    },
+    {
+      "label": "300 x 80 mm",
+      "sortOrder": 660
+    },
+    {
+      "label": "300 x 100 mm",
+      "sortOrder": 670
+    },
+    {
+      "label": "300 x 150 mm",
+      "sortOrder": 680
+    },
+    {
+      "label": "300 x 200 mm",
+      "sortOrder": 690
+    },
+    {
+      "label": "300 x 250 mm",
+      "sortOrder": 700
+    },
+    {
+      "label": "300 x 300 mm",
+      "sortOrder": 710
+    },
+    {
+      "label": "350 mm",
+      "sortOrder": 720
+    },
+    {
+      "label": "350 x 80 mm",
+      "sortOrder": 730
+    },
+    {
+      "label": "350 x 100 mm",
+      "sortOrder": 740
+    },
+    {
+      "label": "350 x 250 mm",
+      "sortOrder": 750
+    },
+    {
+      "label": "350 x 300 mm",
+      "sortOrder": 760
+    },
+    {
+      "label": "350 x 350 mm",
+      "sortOrder": 770
+    },
+    {
+      "label": "400 mm",
+      "sortOrder": 780
+    },
+    {
+      "label": "400 x 80 mm",
+      "sortOrder": 790
+    },
+    {
+      "label": "400 x 100 mm",
+      "sortOrder": 800
+    },
+    {
+      "label": "400 x 300 mm",
+      "sortOrder": 810
+    },
+    {
+      "label": "400 x 350 mm",
+      "sortOrder": 820
+    },
+    {
+      "label": "400 x 400 mm",
+      "sortOrder": 830
+    },
+    {
+      "label": "450 mm",
+      "sortOrder": 840
+    },
+    {
+      "label": "450 x 80 mm",
+      "sortOrder": 850
+    },
+    {
+      "label": "450 x 100 mm",
+      "sortOrder": 860
+    },
+    {
+      "label": "450 x 250 mm",
+      "sortOrder": 870
+    },
+    {
+      "label": "450 x 300 mm",
+      "sortOrder": 880
+    },
+    {
+      "label": "450 x 400 mm",
+      "sortOrder": 890
+    },
+    {
+      "label": "450 x 450 mm",
+      "sortOrder": 900
+    },
+    {
+      "label": "500 mm",
+      "sortOrder": 910
+    },
+    {
+      "label": "600 mm",
+      "sortOrder": 920
+    },
+    {
+      "label": "700 mm",
+      "sortOrder": 930
+    },
+    {
+      "label": "750 mm",
+      "sortOrder": 940
+    },
+    {
+      "label": "800 mm",
+      "sortOrder": 950
+    },
+    {
+      "label": "900 mm",
+      "sortOrder": 960
+    },
+    {
+      "label": "1000 mm",
+      "sortOrder": 970
+    },
+    {
+      "label": "1200 mm",
+      "sortOrder": 980
+    },
+    {
+      "label": "1500 mm",
+      "sortOrder": 990
+    },
+    {
+      "label": "1800 mm",
+      "sortOrder": 1000
+    },
+    {
+      "label": "N/A",
+      "sortOrder": 1010
     }
-  ]
+  ],
+  "generatedAt": "2026-12-15T09:35:03.345Z"
 }
