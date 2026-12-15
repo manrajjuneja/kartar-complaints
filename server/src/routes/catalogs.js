@@ -1,12 +1,19 @@
 'use strict';
 
 const express = require('express');
+const multer = require('multer');
 const db = require('../db/pool');
 const { ApiError, asyncHandler } = require('../middleware/errors');
 const { V, validate } = require('../middleware/validate');
 const { requireAdmin } = require('../middleware/auth');
+const productCatalog = require('../services/productCatalog');
 
 const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 },
+});
 
 const TABLES = {
   products: {
@@ -26,7 +33,7 @@ const TABLES = {
   },
 };
 
-function shape(kind, row) {
+function shape(kind, row, sizeIds) {
   if (kind === 'products') {
     return {
       id: row.id,
@@ -34,6 +41,7 @@ function shape(kind, row) {
       name: row.name,
       sortOrder: Number(row.sort_order),
       isActive: Boolean(row.is_active),
+      sizeIds: sizeIds || [],
     };
   }
   if (kind === 'sizes') {
@@ -52,17 +60,94 @@ function shape(kind, row) {
   };
 }
 
+async function loadProductSizeMap(productIds) {
+  const map = new Map();
+  if (!productIds.length) return map;
+  const placeholders = productIds.map(() => '?').join(',');
+  const rows = await db.query(
+    `SELECT product_id, size_id
+       FROM product_sizes
+      WHERE product_id IN (${placeholders})
+      ORDER BY sort_order ASC, size_id ASC`,
+    productIds
+  );
+  for (const row of rows) {
+    if (!map.has(row.product_id)) map.set(row.product_id, []);
+    map.get(row.product_id).push(Number(row.size_id));
+  }
+  return map;
+}
+
+router.post(
+  '/products/import-bundled',
+  requireAdmin,
+  asyncHandler(async (req, res) => {
+    const catalog = productCatalog.loadBundledCatalog();
+    const summary = await productCatalog.importCatalog(catalog, { deactivateMissing: true });
+    res.json({ ok: true, summary, source: catalog.source || 'product-catalog.json' });
+  })
+);
+
+router.post(
+  '/products/import-excel',
+  requireAdmin,
+  upload.single('file'),
+  asyncHandler(async (req, res) => {
+    if (!req.file?.buffer?.length) {
+      throw ApiError.badRequest('Upload an .xlsx product list.', { field: 'file' });
+    }
+    const name = (req.file.originalname || '').toLowerCase();
+    if (!name.endsWith('.xlsx') && !name.endsWith('.xls')) {
+      throw ApiError.badRequest('File must be an Excel workbook (.xlsx).', { field: 'file' });
+    }
+    const catalog = productCatalog.parseExcelBuffer(req.file.buffer);
+    const summary = await productCatalog.importCatalog(catalog, { deactivateMissing: true });
+    res.status(201).json({ ok: true, summary, source: req.file.originalname });
+  })
+);
+
 router.get(
   '/:kind',
   validate({
     params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES'], { required: true }) },
-    query: { includeInactive: V.bool({ default: false }) },
+    query: {
+      includeInactive: V.bool({ default: false }),
+      productId: V.id({ label: 'Product' }),
+    },
   }),
   asyncHandler(async (req, res) => {
     const kind = req.valid.params.kind.toLowerCase();
     const spec = TABLES[kind];
-    const where = req.valid.query.includeInactive ? '' : 'WHERE is_active = 1';
+    const includeInactive = req.valid.query.includeInactive;
+    const productId = req.valid.query.productId;
+
+    if (kind === 'sizes' && productId) {
+      const product = await db.queryOne('SELECT id, is_active FROM products WHERE id = ?', [productId]);
+      if (!product || (!includeInactive && !product.is_active)) {
+        throw ApiError.badRequest('Product is not in the catalog.', { field: 'productId' });
+      }
+      const rows = await db.query(
+        `SELECT s.*
+           FROM sizes s
+           INNER JOIN product_sizes ps ON ps.size_id = s.id
+          WHERE ps.product_id = ?
+            ${includeInactive ? '' : 'AND s.is_active = 1'}
+          ORDER BY ps.sort_order ASC, s.sort_order ASC, s.label ASC`,
+        [productId]
+      );
+      res.json({ items: rows.map((row) => shape(kind, row)) });
+      return;
+    }
+
+    const where = includeInactive ? '' : 'WHERE is_active = 1';
     const rows = await db.query(`SELECT * FROM ${spec.table} ${where} ORDER BY ${spec.order}`);
+
+    if (kind === 'products') {
+      const sizeMap = await loadProductSizeMap(rows.map((row) => row.id));
+      res.json({ items: rows.map((row) => shape(kind, row, sizeMap.get(row.id) || [])) });
+      return;
+    }
+
     res.json({ items: rows.map((row) => shape(kind, row)) });
   })
 );
@@ -74,26 +159,42 @@ router.post(
     params: { kind: V.enum(['PRODUCTS', 'SIZES', 'COMPLAINT-TYPES'], { required: true }) },
     body: {
       code: V.string({ max: 40, label: 'Code' }),
-      name: V.string({ max: 160, label: 'Name' }),
+      name: V.string({ max: 255, label: 'Name' }),
       label: V.string({ max: 40, label: 'Size' }),
       sortOrder: V.int({ default: 0, min: 0, max: 100000, label: 'Sort order' }),
+      sizeIds: V.array({ max: 200 }),
     },
   }),
   asyncHandler(async (req, res) => {
     const kind = req.valid.params.kind.toLowerCase();
-    const spec = TABLES[kind];
     const body = req.valid.body;
 
     if (kind === 'products') {
       if (!body.code || !body.name) {
-        throw ApiError.badRequest('Product code and name are required.', { field: body.code ? 'name' : 'code' });
+        throw ApiError.badRequest('Product code and name are required.', {
+          field: body.code ? 'name' : 'code',
+        });
       }
-      const id = await db.insert(
-        'INSERT INTO products (code, name, sort_order) VALUES (?, ?, ?)',
-        [body.code.toUpperCase(), body.name, body.sortOrder]
-      );
+      const id = await db.insert('INSERT INTO products (code, name, sort_order) VALUES (?, ?, ?)', [
+        body.code.toUpperCase(),
+        body.name,
+        body.sortOrder,
+      ]);
+      if (Array.isArray(body.sizeIds) && body.sizeIds.length) {
+        let sort = 0;
+        for (const sizeId of body.sizeIds) {
+          const n = Number(sizeId);
+          if (!Number.isInteger(n) || n <= 0) continue;
+          sort += 10;
+          await db.execute(
+            'INSERT IGNORE INTO product_sizes (product_id, size_id, sort_order) VALUES (?, ?, ?)',
+            [id, n, sort]
+          );
+        }
+      }
       const row = await db.queryOne('SELECT * FROM products WHERE id = ?', [id]);
-      res.status(201).json({ item: shape(kind, row) });
+      const sizeMap = await loadProductSizeMap([id]);
+      res.status(201).json({ item: shape(kind, row, sizeMap.get(id) || []) });
       return;
     }
 
@@ -128,10 +229,11 @@ router.patch(
     },
     body: {
       code: V.string({ max: 40, label: 'Code' }),
-      name: V.string({ max: 160, label: 'Name' }),
+      name: V.string({ max: 255, label: 'Name' }),
       label: V.string({ max: 40, label: 'Size' }),
       sortOrder: V.int({ min: 0, max: 100000, label: 'Sort order' }),
       isActive: V.bool({ label: 'Active' }),
+      sizeIds: V.array({ max: 200 }),
     },
   }),
   asyncHandler(async (req, res) => {
@@ -165,13 +267,31 @@ router.patch(
       updates.push('is_active = ?');
       params.push(body.isActive ? 1 : 0);
     }
-    if (!updates.length) {
-      res.json({ item: shape(kind, existing) });
-      return;
+
+    if (updates.length) {
+      await db.execute(`UPDATE ${spec.table} SET ${updates.join(', ')} WHERE id = ?`, [...params, id]);
     }
 
-    await db.execute(`UPDATE ${spec.table} SET ${updates.join(', ')} WHERE id = ?`, [...params, id]);
+    if (kind === 'products' && Array.isArray(body.sizeIds)) {
+      await db.execute('DELETE FROM product_sizes WHERE product_id = ?', [id]);
+      let sort = 0;
+      for (const sizeId of body.sizeIds) {
+        const n = Number(sizeId);
+        if (!Number.isInteger(n) || n <= 0) continue;
+        sort += 10;
+        await db.execute(
+          'INSERT INTO product_sizes (product_id, size_id, sort_order) VALUES (?, ?, ?)',
+          [id, n, sort]
+        );
+      }
+    }
+
     const row = await db.queryOne(`SELECT * FROM ${spec.table} WHERE id = ?`, [id]);
+    if (kind === 'products') {
+      const sizeMap = await loadProductSizeMap([id]);
+      res.json({ item: shape(kind, row, sizeMap.get(id) || []) });
+      return;
+    }
     res.json({ item: shape(kind, row) });
   })
 );

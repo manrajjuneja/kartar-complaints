@@ -113,8 +113,15 @@ async function main() {
     people.push({ ...person, id });
   }
 
-  const products = await db.query('SELECT id FROM products WHERE is_active = 1');
-  const sizes = await db.query('SELECT id FROM sizes WHERE is_active = 1');
+  const productSizes = await db.query(
+    `SELECT ps.product_id, ps.size_id
+       FROM product_sizes ps
+       INNER JOIN products p ON p.id = ps.product_id AND p.is_active = 1
+       INNER JOIN sizes s ON s.id = ps.size_id AND s.is_active = 1`
+  );
+  if (!productSizes.length) {
+    throw new Error('No product↔size links found. Run npm run seed:products first.');
+  }
   const types = await db.query('SELECT id FROM complaint_types WHERE is_active = 1');
   const rsh = people.filter((p) => p.role === 'RSH');
   const qc = people.find((p) => p.role === 'QC');
@@ -138,6 +145,7 @@ async function main() {
     const initial = sending ? 'AWAITING_MATERIAL' : 'AWAITING_OBSERVATIONS';
     const createdAt = daysAgo(between(2, 40));
 
+    const catalogPick = pick(productSizes);
     const id = await db.insert(
       `INSERT INTO complaints (
          created_by, sending_material, status, dealer_name, customer_name, city,
@@ -150,8 +158,8 @@ async function main() {
         pick(DEALERS),
         'Site engineer',
         pick(CITIES),
-        pick(products).id,
-        pick(sizes).id,
+        catalogPick.product_id,
+        catalogPick.size_id,
         pick(types).id,
         `${DEMO_TAG} ${pick(DETAILS)}`,
         'Replace / rework and advise.',

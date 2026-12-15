@@ -10,6 +10,7 @@
     "migrate": "node src/db/migrate.js",
     "seed": "node db/seed.js",
     "seed:demo": "node db/seed-demo.js",
+    "seed:products": "node db/seed-products.js",
     "vapid": "node scripts/generate-vapid.js",
     "test:db": "node scripts/test-db.js",
     "test:dashboard": "node scripts/test-dashboard.js"
@@ -25,7 +26,8 @@
     "multer": "^1.4.5-lts.1",
     "mysql2": "^3.11.4",
     "node-cron": "^3.0.3",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"
