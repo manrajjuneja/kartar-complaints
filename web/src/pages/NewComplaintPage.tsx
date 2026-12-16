@@ -1,11 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
 import { useToast } from '../hooks/useToast';
 import { ApiError, api } from '../services/api';
 import { Field, Spinner } from '../components/Ui';
+import { PaperclipIcon } from '../components/Icons';
 import { ProductCatalogFields } from '../components/ProductCatalogFields';
 import { DealerTypeahead, resolveDealerName } from '../components/DealerTypeahead';
+
+type PendingFile = { key: string; file: File };
+
+function pendingKey(file: File) {
+  return `${file.name}:${file.size}:${file.lastModified}`;
+}
 
 export function NewComplaintPage() {
   const navigate = useNavigate();
@@ -14,6 +21,7 @@ export function NewComplaintPage() {
   const sizes = useAsync(async () => (await api.listCatalog('sizes')).items, []);
   const types = useAsync(async () => (await api.listCatalog('complaint-types')).items, []);
   const dealers = useAsync(async () => (await api.listCatalog('dealers')).items, []);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const [sendingMaterial, setSendingMaterial] = useState<'yes' | 'no' | ''>('');
   const [dealerId, setDealerId] = useState('');
@@ -25,8 +33,29 @@ export function NewComplaintPage() {
   const [complaintTypeId, setComplaintTypeId] = useState('');
   const [details, setDetails] = useState('');
   const [suggestedResolution, setSuggestedResolution] = useState('');
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [busy, setBusy] = useState(false);
   const [fieldError, setFieldError] = useState<{ field?: string; message: string } | null>(null);
+
+  function addPendingFiles(files: FileList | File[]) {
+    const incoming = Array.from(files);
+    if (incoming.length === 0) return;
+    setPendingFiles((current) => {
+      const seen = new Set(current.map((item) => item.key));
+      const next = [...current];
+      for (const file of incoming) {
+        const key = pendingKey(file);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        next.push({ key, file });
+      }
+      return next;
+    });
+  }
+
+  function removePendingFile(key: string) {
+    setPendingFiles((current) => current.filter((item) => item.key !== key));
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -63,7 +92,26 @@ export function NewComplaintPage() {
         details: details.trim(),
         suggestedResolution: suggestedResolution.trim() || null,
       });
-      showToast('Complaint raised.', 'success');
+
+      let uploadFailures = 0;
+      for (const item of pendingFiles) {
+        try {
+          await api.uploadAttachment(complaint.id, item.file);
+        } catch {
+          uploadFailures += 1;
+        }
+      }
+
+      if (uploadFailures === 0) {
+        showToast(
+          pendingFiles.length > 0 ? 'Complaint raised with files.' : 'Complaint raised.',
+          'success'
+        );
+      } else if (uploadFailures === pendingFiles.length) {
+        showToast('Complaint raised, but files could not be uploaded. Add them on the complaint page.', 'error');
+      } else {
+        showToast('Complaint raised, but some files could not be uploaded. Add the rest on the complaint page.', 'error');
+      }
       navigate(`/complaints/${complaint.id}`);
     } catch (caught) {
       if (caught instanceof ApiError) {
@@ -132,6 +180,51 @@ export function NewComplaintPage() {
       <Field label="Suggested resolution" htmlFor="resolution">
         <textarea id="resolution" className="input" rows={3} value={suggestedResolution} onChange={(e) => setSuggestedResolution(e.target.value)} />
       </Field>
+
+      <section className="stack" style={{ gap: 8 }}>
+        <div className="text-bold">Files</div>
+        {pendingFiles.length === 0 ? (
+          <p className="text-muted text-small">Optional. Photos or files are uploaded after the complaint is raised.</p>
+        ) : (
+          <div className="stack">
+            {pendingFiles.map((item) => (
+              <div key={item.key} className="row row--between" style={{ gap: 8 }}>
+                <span className="row" style={{ gap: 6, minWidth: 0 }}>
+                  <PaperclipIcon size={16} />
+                  <span style={{ overflowWrap: 'anywhere' }}>{item.file.name}</span>
+                </span>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  disabled={busy}
+                  onClick={() => removePendingFile(item.key)}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          hidden
+          multiple
+          onChange={(event) => {
+            const files = event.target.files;
+            if (files?.length) addPendingFiles(files);
+            event.target.value = '';
+          }}
+        />
+        <button
+          type="button"
+          className="button button--secondary"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
+          Add photo or file
+        </button>
+      </section>
 
       <button type="submit" className="button button--primary" disabled={busy}>
         {busy ? <Spinner dark /> : 'Raise complaint'}
