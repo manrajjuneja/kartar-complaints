@@ -332,6 +332,12 @@ export function ComplaintDetailPage() {
         </ActionCard>
       )}
 
+      {actions?.setCost && (
+        <ActionCard title="Cost of complaint" busy={busy} onSubmit={() => run(() => api.setCost(complaintId, Number(cost)), 'Cost saved.')}>
+          <input className="input" required inputMode="decimal" placeholder="Amount in ₹" value={cost} onChange={(e) => setCost(e.target.value)} />
+        </ActionCard>
+      )}
+
       {actions?.close && (
         <ActionCard
           title="Close complaint"
@@ -341,20 +347,12 @@ export function ComplaintDetailPage() {
               () =>
                 api.closeComplaint(complaintId, {
                   notes: text || undefined,
-                  costAmount: cost ? Number(cost) : undefined,
                 }),
               'Complaint closed.'
             )
           }
         >
           <textarea className="input" rows={3} placeholder="Closure notes" value={text} onChange={(e) => setText(e.target.value)} />
-          <input className="input" inputMode="decimal" placeholder="Cost (₹), if not already set" value={cost} onChange={(e) => setCost(e.target.value)} />
-        </ActionCard>
-      )}
-
-      {actions?.setCost && (
-        <ActionCard title="Cost of complaint" busy={busy} onSubmit={() => run(() => api.setCost(complaintId, Number(cost)), 'Cost saved.')}>
-          <input className="input" required inputMode="decimal" placeholder="Amount in ₹" value={cost} onChange={(e) => setCost(e.target.value)} />
         </ActionCard>
       )}
 
