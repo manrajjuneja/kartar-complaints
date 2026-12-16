@@ -341,14 +341,12 @@ export function ComplaintDetailPage() {
               () =>
                 api.closeComplaint(complaintId, {
                   notes: text || undefined,
-                  costAmount: cost ? Number(cost) : undefined,
                 }),
               'Complaint closed.'
             )
           }
         >
           <textarea className="input" rows={3} placeholder="Closure notes" value={text} onChange={(e) => setText(e.target.value)} />
-          <input className="input" inputMode="decimal" placeholder="Cost (₹), if not already set" value={cost} onChange={(e) => setCost(e.target.value)} />
         </ActionCard>
       )}
 
