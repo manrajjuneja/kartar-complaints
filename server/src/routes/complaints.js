@@ -19,8 +19,27 @@ const SORTS = {
   OPEN_LONGEST: 'is_open DESC, days_open DESC, created_at DESC',
 };
 
-function withActions(user, row) {
-  return { ...presenters.complaint(row), actions: workflow.availableActions(user, row) };
+function withActions(user, row, lines) {
+  return {
+    ...presenters.complaint(row, lines ? { lines } : undefined),
+    actions: workflow.availableActions(user, row),
+  };
+}
+
+function productLineValidator(value, field) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw require('../middleware/errors').ApiError.badRequest('Each product must include code, size and type.', {
+      field,
+    });
+  }
+  return {
+    productId: V.id({ required: true, label: 'Product' })(value.productId, `${field}.productId`),
+    sizeId: V.id({ required: true, label: 'Size' })(value.sizeId, `${field}.sizeId`),
+    complaintTypeId: V.id({ required: true, label: 'Complaint type' })(
+      value.complaintTypeId,
+      `${field}.complaintTypeId`
+    ),
+  };
 }
 
 function visibilityWhere(user) {
@@ -98,16 +117,31 @@ router.get(
       params.push(q.createdBy);
     }
     if (q.productId) {
-      where.push('product_id = ?');
-      params.push(q.productId);
+      where.push(
+        `(product_id = ? OR EXISTS (
+            SELECT 1 FROM complaint_lines cl
+             WHERE cl.complaint_id = v_complaints.id AND cl.product_id = ?
+          ))`
+      );
+      params.push(q.productId, q.productId);
     }
     if (q.sizeId) {
-      where.push('size_id = ?');
-      params.push(q.sizeId);
+      where.push(
+        `(size_id = ? OR EXISTS (
+            SELECT 1 FROM complaint_lines cl
+             WHERE cl.complaint_id = v_complaints.id AND cl.size_id = ?
+          ))`
+      );
+      params.push(q.sizeId, q.sizeId);
     }
     if (q.complaintTypeId) {
-      where.push('complaint_type_id = ?');
-      params.push(q.complaintTypeId);
+      where.push(
+        `(complaint_type_id = ? OR EXISTS (
+            SELECT 1 FROM complaint_lines cl
+             WHERE cl.complaint_id = v_complaints.id AND cl.complaint_type_id = ?
+          ))`
+      );
+      params.push(q.complaintTypeId, q.complaintTypeId);
     }
     if (q.openOnly) where.push('is_open = 1');
     if (q.search) {
@@ -140,8 +174,9 @@ router.get(
     );
 
     const total = Number(totalRow.total || 0);
+    const linesByComplaint = await workflow.loadLinesForComplaints(rows.map((row) => row.id));
     res.json({
-      complaints: rows.map((row) => withActions(user, row)),
+      complaints: rows.map((row) => withActions(user, row, linesByComplaint.get(row.id))),
       page: q.page,
       pageSize: q.pageSize,
       total,
@@ -173,8 +208,9 @@ router.get(
       [complaint.id]
     );
 
+    const lines = await workflow.loadLines(complaint.id);
     res.json({
-      complaint: withActions(req.user, { ...complaint, ...view }),
+      complaint: withActions(req.user, { ...complaint, ...view }, lines),
       events: events.map(presenters.complaintEvent),
       attachments: attachments.map(presenters.attachment),
     });
@@ -190,9 +226,7 @@ router.post(
       customerName: V.string({ max: 160, label: 'Customer' }),
       customerPhone: V.phone({ label: 'Customer phone' }),
       city: V.string({ max: 120, label: 'City' }),
-      productId: V.id({ required: true, label: 'Product' }),
-      sizeId: V.id({ required: true, label: 'Size' }),
-      complaintTypeId: V.id({ required: true, label: 'Complaint type' }),
+      products: V.array({ required: true, max: 20, item: productLineValidator, label: 'Products' }),
       details: V.string({ required: true, min: 5, max: 8000, label: 'Details' }),
       suggestedResolution: V.string({ max: 4000, label: 'Suggested resolution' }),
     },
@@ -200,7 +234,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const created = await workflow.createComplaint(req.user, req.valid.body);
     const view = await workflow.loadView(created.id);
-    res.status(201).json({ complaint: withActions(req.user, view) });
+    const lines = await workflow.loadLines(created.id);
+    res.status(201).json({ complaint: withActions(req.user, view, lines) });
   })
 );
 
@@ -213,6 +248,7 @@ router.patch(
       customerName: V.string({ max: 160, label: 'Customer' }),
       customerPhone: V.phone({ label: 'Customer phone' }),
       city: V.string({ max: 120, label: 'City' }),
+      products: V.array({ max: 20, item: productLineValidator, label: 'Products' }),
       productId: V.id({ label: 'Product' }),
       sizeId: V.id({ label: 'Size' }),
       complaintTypeId: V.id({ label: 'Complaint type' }),
@@ -223,7 +259,8 @@ router.patch(
   asyncHandler(async (req, res) => {
     await workflow.updateDetails(req.user, req.valid.params.id, req.valid.body);
     const view = await workflow.loadView(req.valid.params.id);
-    res.json({ complaint: withActions(req.user, view) });
+    const lines = await workflow.loadLines(req.valid.params.id);
+    res.json({ complaint: withActions(req.user, view, lines) });
   })
 );
 

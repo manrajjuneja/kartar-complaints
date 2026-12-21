@@ -5,7 +5,7 @@ import { useToast } from '../hooks/useToast';
 import { ApiError, api } from '../services/api';
 import { Field, Spinner } from '../components/Ui';
 import { PaperclipIcon } from '../components/Icons';
-import { ProductCatalogFields } from '../components/ProductCatalogFields';
+import { emptyProductLine, ProductLinesEditor, type ProductLineDraft } from '../components/ProductLinesEditor';
 import { DealerTypeahead, resolveDealerName } from '../components/DealerTypeahead';
 
 type PendingFile = { key: string; file: File };
@@ -28,9 +28,7 @@ export function NewComplaintPage() {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [city, setCity] = useState('');
-  const [productId, setProductId] = useState('');
-  const [sizeId, setSizeId] = useState('');
-  const [complaintTypeId, setComplaintTypeId] = useState('');
+  const [productLines, setProductLines] = useState<ProductLineDraft[]>([emptyProductLine()]);
   const [details, setDetails] = useState('');
   const [suggestedResolution, setSuggestedResolution] = useState('');
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
@@ -65,17 +63,23 @@ export function NewComplaintPage() {
       setFieldError({ field: 'dealerName', message: 'Select a dealer from the list.' });
       return;
     }
-    if (!productId) {
-      setFieldError({ field: 'productId', message: 'Select a product code or name.' });
-      return;
-    }
-    if (!sizeId) {
-      setFieldError({ field: 'sizeId', message: 'Select a size for this product.' });
-      return;
-    }
-    if (!complaintTypeId) {
-      setFieldError({ field: 'complaintTypeId', message: 'Select a complaint type.' });
-      return;
+    for (let index = 0; index < productLines.length; index += 1) {
+      const line = productLines[index];
+      if (!line.productId) {
+        setFieldError({ field: `products[${index}].productId`, message: 'Select a product code or name.' });
+        return;
+      }
+      if (!line.sizeId) {
+        setFieldError({ field: `products[${index}].sizeId`, message: 'Select a size for this product.' });
+        return;
+      }
+      if (!line.complaintTypeId) {
+        setFieldError({
+          field: `products[${index}].complaintTypeId`,
+          message: 'Select a complaint type.',
+        });
+        return;
+      }
     }
     setBusy(true);
     setFieldError(null);
@@ -86,9 +90,11 @@ export function NewComplaintPage() {
         customerName: customerName.trim() || null,
         customerPhone: customerPhone.trim() || null,
         city: city.trim() || null,
-        productId: Number(productId),
-        sizeId: Number(sizeId),
-        complaintTypeId: Number(complaintTypeId),
+        products: productLines.map((line) => ({
+          productId: Number(line.productId),
+          sizeId: Number(line.sizeId),
+          complaintTypeId: Number(line.complaintTypeId),
+        })),
         details: details.trim(),
         suggestedResolution: suggestedResolution.trim() || null,
       });
@@ -160,16 +166,12 @@ export function NewComplaintPage() {
         <input id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)} />
       </Field>
 
-      <ProductCatalogFields
+      <ProductLinesEditor
+        lines={productLines}
+        onChange={setProductLines}
         products={products.data || []}
         sizes={sizes.data || []}
         types={types.data || []}
-        productId={productId}
-        sizeId={sizeId}
-        complaintTypeId={complaintTypeId}
-        onProductChange={setProductId}
-        onSizeChange={setSizeId}
-        onTypeChange={setComplaintTypeId}
         fieldError={fieldError}
         disabled={busy}
       />

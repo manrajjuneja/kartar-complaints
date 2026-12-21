@@ -79,6 +79,13 @@ export interface CatalogRef {
   label?: string;
 }
 
+export interface ComplaintProductLine {
+  id: number | null;
+  product: CatalogRef;
+  size: CatalogRef;
+  complaintType: CatalogRef;
+}
+
 export interface Complaint {
   id: number;
   referenceNumber: string | null;
@@ -92,6 +99,9 @@ export interface Complaint {
   product: CatalogRef;
   size: CatalogRef;
   complaintType: CatalogRef;
+  /** All products on this complaint (first matches product/size/complaintType). */
+  products: ComplaintProductLine[];
+  lineCount: number;
   details: string;
   suggestedResolution: string | null;
   createdBy: { id: number; fullName: string; username?: string; departmentName?: string | null };
