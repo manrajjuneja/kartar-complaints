@@ -2,6 +2,7 @@
 
 const db = require('../db/pool');
 const notify = require('./notify');
+const complaintReference = require('./complaintReference');
 const { ApiError } = require('../middleware/errors');
 const {
   ROLES,
@@ -158,16 +159,24 @@ async function createComplaint(actor, input) {
   await assertProductSizePair(input.productId, input.sizeId);
   await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
 
+  const product = await db.queryOne('SELECT code FROM products WHERE id = ?', [input.productId]);
   const sendingMaterial = Boolean(input.sendingMaterial);
   const initialStatus = sendingMaterial ? STATUS.AWAITING_MATERIAL : STATUS.AWAITING_OBSERVATIONS;
 
   const complaintId = await db.transaction(async (tx) => {
+    const referenceNumber = await complaintReference.allocateReferenceNumber(
+      tx,
+      { userId: actor.id, fullName: actor.full_name },
+      product?.code
+    );
+
     const id = await tx.insert(
       `INSERT INTO complaints (
-         created_by, sending_material, status, dealer_name, customer_name, customer_phone, city,
+         reference_number, created_by, sending_material, status, dealer_name, customer_name, customer_phone, city,
          product_id, size_id, complaint_type_id, details, suggested_resolution
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        referenceNumber,
         actor.id,
         sendingMaterial ? 1 : 0,
         initialStatus,
@@ -189,7 +198,7 @@ async function createComplaint(actor, input) {
       event: 'CREATED',
       toStatus: initialStatus,
       note: input.details,
-      meta: { sendingMaterial },
+      meta: { sendingMaterial, referenceNumber },
     });
 
     return id;

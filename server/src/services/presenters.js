@@ -66,6 +66,7 @@ function complaint(row) {
   if (!row) return null;
   return {
     id: row.id,
+    referenceNumber: row.reference_number || null,
     title: row.display_title || row.dealer_name,
     status: row.status,
     sendingMaterial: Boolean(row.sending_material),

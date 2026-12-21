@@ -129,6 +129,14 @@ export function ComplaintDetailPage() {
           <StatusBadge status={complaint.status} />
         </div>
         <div className="stack detail-meta text-small">
+          {complaint.referenceNumber && (
+            <div className="row row--between">
+              <span className="text-muted">Reference</span>
+              <span className="text-bold" style={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
+                {complaint.referenceNumber}
+              </span>
+            </div>
+          )}
           <div className="row row--between"><span className="text-muted">Dealer</span><span className="text-bold">{complaint.dealerName}</span></div>
           {complaint.customerName && (
             <div className="row row--between"><span className="text-muted">Customer</span><span>{complaint.customerName}</span></div>

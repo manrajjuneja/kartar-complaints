@@ -48,6 +48,11 @@ export function ComplaintCard({ complaint }: { complaint: Complaint }) {
       </div>
 
       <div className="task-card__meta">
+        {complaint.referenceNumber && (
+          <span className="text-bold" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {complaint.referenceNumber}
+          </span>
+        )}
         <span className="row" style={{ gap: 5 }}>
           <UserIcon size={14} />
           {complaint.dealerName}

@@ -17,6 +17,7 @@ const STATUS_OPTIONS: { value: ComplaintStatus | ''; label: string }[] = [
 
 const LIST_COLUMNS: ExportColumn<ReportRow>[] = [
   { header: 'ID', key: 'id', width: 7 },
+  { header: 'Reference', key: (row) => row.referenceNumber || '', width: 26 },
   { header: 'Complaint', key: 'title', width: 36 },
   { header: 'Status', key: 'statusLabel', width: 22 },
   { header: 'Dealer', key: 'dealerName', width: 22 },
@@ -177,6 +178,7 @@ export function ReportsPage() {
                 <thead>
                   <tr>
                     <th>ID</th>
+                    <th>Reference</th>
                     <th>Complaint</th>
                     <th>Status</th>
                     <th>Cost</th>
@@ -186,6 +188,9 @@ export function ReportsPage() {
                   {list.data.rows.map((row) => (
                     <tr key={row.id}>
                       <td>{row.id}</td>
+                      <td style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                        {row.referenceNumber || '—'}
+                      </td>
                       <td>{row.title}</td>
                       <td>{row.statusLabel}</td>
                       <td>{rupees(row.costAmount)}</td>
