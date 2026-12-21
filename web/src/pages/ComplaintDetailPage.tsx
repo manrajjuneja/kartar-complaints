@@ -63,6 +63,7 @@ export function ComplaintDetailPage() {
   const [editOrphanDealer, setEditOrphanDealer] = useState('');
   const [editCustomer, setEditCustomer] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [editInvoice, setEditInvoice] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editProductLines, setEditProductLines] = useState<ProductLineDraft[]>([emptyProductLine()]);
   const [editDetails, setEditDetails] = useState('');
@@ -75,6 +76,7 @@ export function ComplaintDetailPage() {
     if (!complaint) return;
     setEditCustomer(complaint.customerName || '');
     setEditPhone(complaint.customerPhone || '');
+    setEditInvoice(complaint.originalInvoiceNumber || '');
     setEditCity(complaint.city || '');
     const lines =
       complaint.products?.length > 0
@@ -83,6 +85,7 @@ export function ComplaintDetailPage() {
             productId: String(line.product.id),
             sizeId: String(line.size.id),
             complaintTypeId: String(line.complaintType.id),
+            quantity: String(line.quantity ?? 1),
           }))
         : [
             {
@@ -90,6 +93,7 @@ export function ComplaintDetailPage() {
               productId: String(complaint.product.id),
               sizeId: String(complaint.size.id),
               complaintTypeId: String(complaint.complaintType.id),
+              quantity: '1',
             },
           ];
     setEditProductLines(lines);
@@ -153,6 +157,14 @@ export function ComplaintDetailPage() {
           {complaint.customerName && (
             <div className="row row--between"><span className="text-muted">Customer</span><span>{complaint.customerName}</span></div>
           )}
+          {complaint.originalInvoiceNumber && (
+            <div className="row row--between">
+              <span className="text-muted">Original invoice</span>
+              <span className="text-bold" style={{ overflowWrap: 'anywhere' }}>
+                {complaint.originalInvoiceNumber}
+              </span>
+            </div>
+          )}
           {complaint.city && (
             <div className="row row--between"><span className="text-muted">City</span><span>{complaint.city}</span></div>
           )}
@@ -170,6 +182,7 @@ export function ComplaintDetailPage() {
                   product: complaint.product,
                   size: complaint.size,
                   complaintType: complaint.complaintType,
+                  quantity: 1,
                 },
               ]
           ).map((line, index) => (
@@ -192,6 +205,10 @@ export function ComplaintDetailPage() {
               <div className="row row--between">
                 <span className="text-muted">Type</span>
                 <span>{line.complaintType.name}</span>
+              </div>
+              <div className="row row--between">
+                <span className="text-muted">Quantity</span>
+                <span className="text-bold">{line.quantity ?? 1}</span>
               </div>
             </div>
           ))}
@@ -252,16 +269,27 @@ export function ComplaintDetailPage() {
                     setBusy(false);
                     return;
                   }
+                  const quantity = Number(line.quantity);
+                  if (!Number.isInteger(quantity) || quantity < 1) {
+                    setEditError({
+                      field: `products[${index}].quantity`,
+                      message: 'Enter a quantity of 1 or more.',
+                    });
+                    setBusy(false);
+                    return;
+                  }
                 }
                 await api.updateComplaint(complaintId, {
                   dealerName,
                   customerName: editCustomer.trim() || null,
                   customerPhone: editPhone.trim() || null,
+                  originalInvoiceNumber: editInvoice.trim() || null,
                   city: editCity.trim() || null,
                   products: editProductLines.map((line) => ({
                     productId: Number(line.productId),
                     sizeId: Number(line.sizeId),
                     complaintTypeId: Number(line.complaintTypeId),
+                    quantity: Number(line.quantity),
                   })),
                   details: editDetails.trim(),
                   suggestedResolution: editResolution.trim() || null,
@@ -299,6 +327,12 @@ export function ComplaintDetailPage() {
           </Field>
           <Field label="Customer phone">
             <input className="input" inputMode="tel" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+          </Field>
+          <Field
+            label="Original invoice number"
+            error={editError?.field === 'originalInvoiceNumber' ? editError.message : undefined}
+          >
+            <input className="input" value={editInvoice} onChange={(e) => setEditInvoice(e.target.value)} />
           </Field>
           <Field label="City">
             <input className="input" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
