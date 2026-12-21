@@ -43,7 +43,10 @@ export function ComplaintCard({ complaint }: { complaint: Complaint }) {
       onClick={() => navigate(`/complaints/${complaint.id}`)}
     >
       <div className="task-card__top">
-        <span className="task-card__title">{complaint.title}</span>
+        <span className="task-card__title">
+          {complaint.title}
+          {complaint.lineCount > 1 ? ` · +${complaint.lineCount - 1} more` : ''}
+        </span>
         <StatusBadge status={complaint.status} />
       </div>
 

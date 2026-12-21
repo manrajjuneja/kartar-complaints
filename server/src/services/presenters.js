@@ -62,8 +62,45 @@ function personRef(id, name) {
   return { id, fullName: name || null };
 }
 
-function complaint(row) {
+function complaintLine(row) {
   if (!row) return null;
+  return {
+    id: row.id || null,
+    product: {
+      id: row.product_id,
+      code: row.product_code,
+      name: row.product_name,
+    },
+    size: { id: row.size_id, label: row.size_label },
+    complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+  };
+}
+
+function complaint(row, options = {}) {
+  if (!row) return null;
+  const lines = Array.isArray(options.lines)
+    ? options.lines.map(complaintLine).filter(Boolean)
+    : [
+        {
+          id: null,
+          product: {
+            id: row.product_id,
+            code: row.product_code,
+            name: row.product_name,
+          },
+          size: { id: row.size_id, label: row.size_label },
+          complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+        },
+      ];
+  const primary = lines[0] || {
+    product: {
+      id: row.product_id,
+      code: row.product_code,
+      name: row.product_name,
+    },
+    size: { id: row.size_id, label: row.size_label },
+    complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+  };
   return {
     id: row.id,
     referenceNumber: row.reference_number || null,
@@ -74,13 +111,11 @@ function complaint(row) {
     customerName: row.customer_name || null,
     customerPhone: row.customer_phone || null,
     city: row.city || null,
-    product: {
-      id: row.product_id,
-      code: row.product_code,
-      name: row.product_name,
-    },
-    size: { id: row.size_id, label: row.size_label },
-    complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+    product: primary.product,
+    size: primary.size,
+    complaintType: primary.complaintType,
+    products: lines,
+    lineCount: Number(row.line_count || lines.length || 1),
     details: row.details,
     suggestedResolution: row.suggested_resolution || null,
     createdBy: {

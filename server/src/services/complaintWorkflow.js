@@ -116,6 +116,92 @@ async function assertProductSizePair(productId, sizeId) {
   await assertProductSize(productId, sizeId);
 }
 
+async function normalizeProductLines(input) {
+  let lines = Array.isArray(input.products) ? input.products : null;
+  if ((!lines || !lines.length) && input.productId && input.sizeId && input.complaintTypeId) {
+    lines = [
+      {
+        productId: input.productId,
+        sizeId: input.sizeId,
+        complaintTypeId: input.complaintTypeId,
+      },
+    ];
+  }
+  if (!lines || !lines.length) {
+    throw ApiError.badRequest('Add at least one product.', { field: 'products' });
+  }
+  if (lines.length > 20) {
+    throw ApiError.badRequest('A complaint can have at most 20 products.', { field: 'products' });
+  }
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const fieldPrefix = `products[${index}]`;
+    await assertCatalogRow('products', line.productId, `${fieldPrefix}.productId`, 'Product');
+    await assertCatalogRow('sizes', line.sizeId, `${fieldPrefix}.sizeId`, 'Size');
+    await assertProductSizePair(line.productId, line.sizeId);
+    await assertCatalogRow(
+      'complaint_types',
+      line.complaintTypeId,
+      `${fieldPrefix}.complaintTypeId`,
+      'Complaint type'
+    );
+  }
+  return lines;
+}
+
+async function replaceComplaintLines(tx, complaintId, lines) {
+  await tx.execute('DELETE FROM complaint_lines WHERE complaint_id = ?', [complaintId]);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    await tx.insert(
+      `INSERT INTO complaint_lines
+         (complaint_id, sort_order, product_id, size_id, complaint_type_id)
+       VALUES (?, ?, ?, ?, ?)`,
+      [complaintId, index, line.productId, line.sizeId, line.complaintTypeId]
+    );
+  }
+}
+
+async function loadLines(complaintId) {
+  return db.query(
+    `SELECT cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id,
+            p.code AS product_code, p.name AS product_name,
+            s.label AS size_label, ct.name AS complaint_type_name
+       FROM complaint_lines cl
+       JOIN products p ON p.id = cl.product_id
+       JOIN sizes s ON s.id = cl.size_id
+       JOIN complaint_types ct ON ct.id = cl.complaint_type_id
+      WHERE cl.complaint_id = ?
+      ORDER BY cl.sort_order ASC, cl.id ASC`,
+    [complaintId]
+  );
+}
+
+async function loadLinesForComplaints(complaintIds) {
+  if (!complaintIds.length) return new Map();
+  const placeholders = complaintIds.map(() => '?').join(',');
+  const rows = await db.query(
+    `SELECT cl.complaint_id, cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id,
+            p.code AS product_code, p.name AS product_name,
+            s.label AS size_label, ct.name AS complaint_type_name
+       FROM complaint_lines cl
+       JOIN products p ON p.id = cl.product_id
+       JOIN sizes s ON s.id = cl.size_id
+       JOIN complaint_types ct ON ct.id = cl.complaint_type_id
+      WHERE cl.complaint_id IN (${placeholders})
+      ORDER BY cl.complaint_id ASC, cl.sort_order ASC, cl.id ASC`,
+    complaintIds
+  );
+  const byComplaint = new Map();
+  for (const row of rows) {
+    const list = byComplaint.get(row.complaint_id) || [];
+    list.push(row);
+    byComplaint.set(row.complaint_id, list);
+  }
+  return byComplaint;
+}
+
 function availableActions(user, complaint) {
   const open = complaint.status !== STATUS.CLOSED;
   const sending = Boolean(complaint.sending_material);
@@ -154,12 +240,10 @@ function availableActions(user, complaint) {
 
 async function createComplaint(actor, input) {
   assertCanCreate(actor);
-  await assertCatalogRow('products', input.productId, 'productId', 'Product');
-  await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
-  await assertProductSizePair(input.productId, input.sizeId);
-  await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
+  const lines = await normalizeProductLines(input);
+  const primary = lines[0];
 
-  const product = await db.queryOne('SELECT code FROM products WHERE id = ?', [input.productId]);
+  const product = await db.queryOne('SELECT code FROM products WHERE id = ?', [primary.productId]);
   const sendingMaterial = Boolean(input.sendingMaterial);
   const initialStatus = sendingMaterial ? STATUS.AWAITING_MATERIAL : STATUS.AWAITING_OBSERVATIONS;
 
@@ -184,13 +268,15 @@ async function createComplaint(actor, input) {
         input.customerName || null,
         input.customerPhone || null,
         input.city || null,
-        input.productId,
-        input.sizeId,
-        input.complaintTypeId,
+        primary.productId,
+        primary.sizeId,
+        primary.complaintTypeId,
         input.details,
         input.suggestedResolution || null,
       ]
     );
+
+    await replaceComplaintLines(tx, id, lines);
 
     await recordEvent(tx, {
       complaintId: id,
@@ -198,7 +284,7 @@ async function createComplaint(actor, input) {
       event: 'CREATED',
       toStatus: initialStatus,
       note: input.details,
-      meta: { sendingMaterial, referenceNumber },
+      meta: { sendingMaterial, referenceNumber, productCount: lines.length },
     });
 
     return id;
@@ -520,41 +606,85 @@ async function updateDetails(actor, complaintId, input) {
       params.push(input[key]);
     }
   }
-  if (input.productId) {
-    await assertCatalogRow('products', input.productId, 'productId', 'Product');
-    updates.push('product_id = ?');
-    params.push(input.productId);
-  }
-  if (input.sizeId) {
-    await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
-    updates.push('size_id = ?');
-    params.push(input.sizeId);
-  }
-  if (input.complaintTypeId) {
-    await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
-    updates.push('complaint_type_id = ?');
-    params.push(input.complaintTypeId);
+
+  let lines = null;
+  if (input.products !== undefined && input.products !== null) {
+    lines = await normalizeProductLines({ products: input.products });
+    const primary = lines[0];
+    updates.push('product_id = ?', 'size_id = ?', 'complaint_type_id = ?');
+    params.push(primary.productId, primary.sizeId, primary.complaintTypeId);
+  } else {
+    if (input.productId) {
+      await assertCatalogRow('products', input.productId, 'productId', 'Product');
+      updates.push('product_id = ?');
+      params.push(input.productId);
+    }
+    if (input.sizeId) {
+      await assertCatalogRow('sizes', input.sizeId, 'sizeId', 'Size');
+      updates.push('size_id = ?');
+      params.push(input.sizeId);
+    }
+    if (input.complaintTypeId) {
+      await assertCatalogRow('complaint_types', input.complaintTypeId, 'complaintTypeId', 'Complaint type');
+      updates.push('complaint_type_id = ?');
+      params.push(input.complaintTypeId);
+    }
+
+    const nextProductId = input.productId || complaint.product_id;
+    const nextSizeId = input.sizeId || complaint.size_id;
+    if (input.productId || input.sizeId) {
+      await assertProductSizePair(nextProductId, nextSizeId);
+    }
   }
 
-  const nextProductId = input.productId || complaint.product_id;
-  const nextSizeId = input.sizeId || complaint.size_id;
-  if (input.productId || input.sizeId) {
-    await assertProductSizePair(nextProductId, nextSizeId);
-  }
-
-  if (!updates.length) return complaint;
+  if (!updates.length && !lines) return complaint;
 
   await db.transaction(async (tx) => {
-    await tx.execute(`UPDATE complaints SET ${updates.join(', ')} WHERE id = ? AND deleted_at IS NULL`, [
-      ...params,
-      complaintId,
-    ]);
+    if (updates.length) {
+      await tx.execute(`UPDATE complaints SET ${updates.join(', ')} WHERE id = ? AND deleted_at IS NULL`, [
+        ...params,
+        complaintId,
+      ]);
+    }
+    if (lines) {
+      await replaceComplaintLines(tx, complaintId, lines);
+    } else if (input.productId || input.sizeId || input.complaintTypeId) {
+      // Sync only the first line when a legacy single-product edit is used.
+      const refreshed = await tx.queryOne(
+        'SELECT product_id, size_id, complaint_type_id FROM complaints WHERE id = ?',
+        [complaintId]
+      );
+      const firstLine = await tx.queryOne(
+        `SELECT id FROM complaint_lines
+          WHERE complaint_id = ?
+          ORDER BY sort_order ASC, id ASC
+          LIMIT 1`,
+        [complaintId]
+      );
+      if (firstLine) {
+        await tx.execute(
+          `UPDATE complaint_lines
+              SET product_id = ?, size_id = ?, complaint_type_id = ?
+            WHERE id = ?`,
+          [refreshed.product_id, refreshed.size_id, refreshed.complaint_type_id, firstLine.id]
+        );
+      } else {
+        await replaceComplaintLines(tx, complaintId, [
+          {
+            productId: refreshed.product_id,
+            sizeId: refreshed.size_id,
+            complaintTypeId: refreshed.complaint_type_id,
+          },
+        ]);
+      }
+    }
     await recordEvent(tx, {
       complaintId,
       actorId: actor.id,
       event: 'EDITED',
       fromStatus: complaint.status,
       toStatus: complaint.status,
+      meta: lines ? { productCount: lines.length } : null,
     });
   });
 
@@ -569,6 +699,8 @@ module.exports = {
   loadRaw,
   loadVisible,
   loadView,
+  loadLines,
+  loadLinesForComplaints,
   recordEvent,
   availableActions,
   createComplaint,

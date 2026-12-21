@@ -7,7 +7,7 @@ import type { ComplaintEvent } from '../types';
 import { formatDateTime, rupees } from '../services/format';
 import { Banner, ErrorState, Field, SkeletonList, Spinner, StatusBadge } from '../components/Ui';
 import { PaperclipIcon } from '../components/Icons';
-import { ProductCatalogFields } from '../components/ProductCatalogFields';
+import { emptyProductLine, ProductLinesEditor, type ProductLineDraft } from '../components/ProductLinesEditor';
 import {
   DealerTypeahead,
   findDealerIdByName,
@@ -64,9 +64,7 @@ export function ComplaintDetailPage() {
   const [editCustomer, setEditCustomer] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
-  const [editProductId, setEditProductId] = useState('');
-  const [editSizeId, setEditSizeId] = useState('');
-  const [editTypeId, setEditTypeId] = useState('');
+  const [editProductLines, setEditProductLines] = useState<ProductLineDraft[]>([emptyProductLine()]);
   const [editDetails, setEditDetails] = useState('');
   const [editResolution, setEditResolution] = useState('');
   const [editError, setEditError] = useState<{ field?: string; message: string } | null>(null);
@@ -78,9 +76,23 @@ export function ComplaintDetailPage() {
     setEditCustomer(complaint.customerName || '');
     setEditPhone(complaint.customerPhone || '');
     setEditCity(complaint.city || '');
-    setEditProductId(String(complaint.product.id));
-    setEditSizeId(String(complaint.size.id));
-    setEditTypeId(String(complaint.complaintType.id));
+    const lines =
+      complaint.products?.length > 0
+        ? complaint.products.map((line) => ({
+            key: `edit-${line.id ?? line.product.id}-${line.size.id}-${line.complaintType.id}`,
+            productId: String(line.product.id),
+            sizeId: String(line.size.id),
+            complaintTypeId: String(line.complaintType.id),
+          }))
+        : [
+            {
+              key: `edit-${complaint.product.id}`,
+              productId: String(complaint.product.id),
+              sizeId: String(complaint.size.id),
+              complaintTypeId: String(complaint.complaintType.id),
+            },
+          ];
+    setEditProductLines(lines);
     setEditDetails(complaint.details);
     setEditResolution(complaint.suggestedResolution || '');
     setEditError(null);
@@ -150,22 +162,39 @@ export function ComplaintDetailPage() {
           <div className="row row--between"><span className="text-muted">Cost</span><span className="text-bold">{rupees(complaint.costAmount)}</span></div>
         </div>
         <div className="stack detail-meta text-small" style={{ marginTop: 14 }}>
-          <div className="row row--between">
-            <span className="text-muted">Product code</span>
-            <span className="text-bold">{complaint.product.code}</span>
-          </div>
-          <div className="row row--between">
-            <span className="text-muted">Product name</span>
-            <span>{complaint.product.name}</span>
-          </div>
-          <div className="row row--between">
-            <span className="text-muted">Size</span>
-            <span>{complaint.size.label}</span>
-          </div>
-          <div className="row row--between">
-            <span className="text-muted">Type</span>
-            <span>{complaint.complaintType.name}</span>
-          </div>
+          {(complaint.products?.length
+            ? complaint.products
+            : [
+                {
+                  id: null as number | null,
+                  product: complaint.product,
+                  size: complaint.size,
+                  complaintType: complaint.complaintType,
+                },
+              ]
+          ).map((line, index) => (
+            <div key={line.id ?? `${line.product.id}-${index}`} className="stack" style={{ gap: 6 }}>
+              {complaint.lineCount > 1 && (
+                <div className="text-bold text-small">Product {index + 1}</div>
+              )}
+              <div className="row row--between">
+                <span className="text-muted">Product code</span>
+                <span className="text-bold">{line.product.code}</span>
+              </div>
+              <div className="row row--between">
+                <span className="text-muted">Product name</span>
+                <span>{line.product.name}</span>
+              </div>
+              <div className="row row--between">
+                <span className="text-muted">Size</span>
+                <span>{line.size.label}</span>
+              </div>
+              <div className="row row--between">
+                <span className="text-muted">Type</span>
+                <span>{line.complaintType.name}</span>
+              </div>
+            </div>
+          ))}
         </div>
         <p style={{ whiteSpace: 'pre-wrap', marginTop: 16, overflowWrap: 'anywhere' }}>{complaint.details}</p>
         {complaint.suggestedResolution && (
@@ -197,14 +226,43 @@ export function ComplaintDetailPage() {
                   setBusy(false);
                   return;
                 }
+                for (let index = 0; index < editProductLines.length; index += 1) {
+                  const line = editProductLines[index];
+                  if (!line.productId) {
+                    setEditError({
+                      field: `products[${index}].productId`,
+                      message: 'Select a product code or name.',
+                    });
+                    setBusy(false);
+                    return;
+                  }
+                  if (!line.sizeId) {
+                    setEditError({
+                      field: `products[${index}].sizeId`,
+                      message: 'Select a size for this product.',
+                    });
+                    setBusy(false);
+                    return;
+                  }
+                  if (!line.complaintTypeId) {
+                    setEditError({
+                      field: `products[${index}].complaintTypeId`,
+                      message: 'Select a complaint type.',
+                    });
+                    setBusy(false);
+                    return;
+                  }
+                }
                 await api.updateComplaint(complaintId, {
                   dealerName,
                   customerName: editCustomer.trim() || null,
                   customerPhone: editPhone.trim() || null,
                   city: editCity.trim() || null,
-                  productId: Number(editProductId),
-                  sizeId: Number(editSizeId),
-                  complaintTypeId: Number(editTypeId),
+                  products: editProductLines.map((line) => ({
+                    productId: Number(line.productId),
+                    sizeId: Number(line.sizeId),
+                    complaintTypeId: Number(line.complaintTypeId),
+                  })),
                   details: editDetails.trim(),
                   suggestedResolution: editResolution.trim() || null,
                 });
@@ -245,16 +303,12 @@ export function ComplaintDetailPage() {
           <Field label="City">
             <input className="input" value={editCity} onChange={(e) => setEditCity(e.target.value)} />
           </Field>
-          <ProductCatalogFields
+          <ProductLinesEditor
+            lines={editProductLines}
+            onChange={setEditProductLines}
             products={products.data || []}
             sizes={sizes.data || []}
             types={types.data || []}
-            productId={editProductId}
-            sizeId={editSizeId}
-            complaintTypeId={editTypeId}
-            onProductChange={setEditProductId}
-            onSizeChange={setEditSizeId}
-            onTypeChange={setEditTypeId}
             fieldError={editError}
             disabled={busy}
           />
