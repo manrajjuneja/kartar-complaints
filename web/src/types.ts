@@ -81,6 +81,7 @@ export interface CatalogRef {
 
 export interface Complaint {
   id: number;
+  referenceNumber: string | null;
   title: string;
   status: ComplaintStatus;
   sendingMaterial: boolean;
@@ -255,6 +256,7 @@ export interface AdminDashboard {
 
 export interface ReportRow {
   id: number;
+  referenceNumber: string | null;
   title: string;
   status: ComplaintStatus;
   statusLabel: string;

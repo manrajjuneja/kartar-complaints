@@ -111,9 +111,11 @@ router.get(
     }
     if (q.openOnly) where.push('is_open = 1');
     if (q.search) {
-      where.push('(dealer_name LIKE ? OR customer_name LIKE ? OR display_title LIKE ? OR details LIKE ?)');
+      where.push(
+        '(dealer_name LIKE ? OR customer_name LIKE ? OR display_title LIKE ? OR details LIKE ? OR reference_number LIKE ?)'
+      );
       const like = `%${q.search}%`;
-      params.push(like, like, like, like);
+      params.push(like, like, like, like, like);
     }
     if (q.createdFrom) {
       where.push('created_at >= ?');

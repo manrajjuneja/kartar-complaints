@@ -87,7 +87,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const { whereSql, params } = buildFilters(req.valid.query);
     const rows = await db.query(
-      `SELECT id, display_title, status, dealer_name, customer_name, city,
+      `SELECT id, reference_number, display_title, status, dealer_name, customer_name, city,
               product_code, product_name, size_label, complaint_type_name,
               created_by_name, cost_amount, days_open, sending_material,
               created_at, closed_at, closed_by_name
@@ -103,6 +103,7 @@ router.get(
       count: rows.length,
       rows: rows.map((row) => ({
         id: row.id,
+        referenceNumber: row.reference_number || null,
         title: row.display_title,
         status: row.status,
         statusLabel: STATUS_LABELS[row.status] || row.status,
@@ -131,7 +132,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const { whereSql, params } = buildFilters(req.valid.query);
     const rows = await db.query(
-      `SELECT id, display_title, status, dealer_name, customer_name, city,
+      `SELECT id, reference_number, display_title, status, dealer_name, customer_name, city,
               product_code, size_label, complaint_type_name, created_by_name,
               cost_amount, days_open, sending_material, created_at, closed_at
          FROM v_complaints
@@ -144,6 +145,7 @@ router.get(
     const csv = toCsv(
       [
         'ID',
+        'Reference',
         'Complaint',
         'Status',
         'Dealer',
@@ -161,6 +163,7 @@ router.get(
       ],
       rows.map((row) => [
         row.id,
+        row.reference_number || '',
         row.display_title,
         STATUS_LABELS[row.status] || row.status,
         row.dealer_name,
