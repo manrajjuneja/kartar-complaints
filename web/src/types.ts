@@ -84,6 +84,7 @@ export interface ComplaintProductLine {
   product: CatalogRef;
   size: CatalogRef;
   complaintType: CatalogRef;
+  quantity: number;
 }
 
 export interface Complaint {
@@ -95,6 +96,7 @@ export interface Complaint {
   dealerName: string;
   customerName: string | null;
   customerPhone: string | null;
+  originalInvoiceNumber: string | null;
   city: string | null;
   product: CatalogRef;
   size: CatalogRef;

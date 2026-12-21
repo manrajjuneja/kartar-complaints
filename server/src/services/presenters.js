@@ -73,6 +73,7 @@ function complaintLine(row) {
     },
     size: { id: row.size_id, label: row.size_label },
     complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+    quantity: Number(row.quantity || 1),
   };
 }
 
@@ -90,6 +91,7 @@ function complaint(row, options = {}) {
           },
           size: { id: row.size_id, label: row.size_label },
           complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+          quantity: 1,
         },
       ];
   const primary = lines[0] || {
@@ -100,6 +102,7 @@ function complaint(row, options = {}) {
     },
     size: { id: row.size_id, label: row.size_label },
     complaintType: { id: row.complaint_type_id, name: row.complaint_type_name },
+    quantity: 1,
   };
   return {
     id: row.id,
@@ -110,6 +113,7 @@ function complaint(row, options = {}) {
     dealerName: row.dealer_name,
     customerName: row.customer_name || null,
     customerPhone: row.customer_phone || null,
+    originalInvoiceNumber: row.original_invoice_number || null,
     city: row.city || null,
     product: primary.product,
     size: primary.size,

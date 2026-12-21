@@ -39,6 +39,10 @@ function productLineValidator(value, field) {
       value.complaintTypeId,
       `${field}.complaintTypeId`
     ),
+    quantity: V.int({ required: true, min: 1, max: 1000000, label: 'Quantity' })(
+      value.quantity,
+      `${field}.quantity`
+    ),
   };
 }
 
@@ -225,6 +229,7 @@ router.post(
       dealerName: V.string({ required: true, min: 2, max: 160, label: 'Dealer' }),
       customerName: V.string({ max: 160, label: 'Customer' }),
       customerPhone: V.phone({ label: 'Customer phone' }),
+      originalInvoiceNumber: V.string({ max: 80, label: 'Original invoice number' }),
       city: V.string({ max: 120, label: 'City' }),
       products: V.array({ required: true, max: 20, item: productLineValidator, label: 'Products' }),
       details: V.string({ required: true, min: 5, max: 8000, label: 'Details' }),
@@ -247,6 +252,7 @@ router.patch(
       dealerName: V.string({ min: 2, max: 160, label: 'Dealer' }),
       customerName: V.string({ max: 160, label: 'Customer' }),
       customerPhone: V.phone({ label: 'Customer phone' }),
+      originalInvoiceNumber: V.string({ max: 80, label: 'Original invoice number' }),
       city: V.string({ max: 120, label: 'City' }),
       products: V.array({ max: 20, item: productLineValidator, label: 'Products' }),
       productId: V.id({ label: 'Product' }),

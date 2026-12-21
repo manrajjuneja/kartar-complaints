@@ -1,4 +1,5 @@
 import type { CatalogItem } from '../types';
+import { Field } from './Ui';
 import { ProductCatalogFields } from './ProductCatalogFields';
 
 export type ProductLineDraft = {
@@ -6,6 +7,7 @@ export type ProductLineDraft = {
   productId: string;
   sizeId: string;
   complaintTypeId: string;
+  quantity: string;
 };
 
 export function emptyProductLine(): ProductLineDraft {
@@ -14,6 +16,7 @@ export function emptyProductLine(): ProductLineDraft {
     productId: '',
     sizeId: '',
     complaintTypeId: '',
+    quantity: '1',
   };
 }
 
@@ -75,6 +78,28 @@ export function ProductLinesEditor({
             idPrefix={`p${index}-`}
             fieldPrefix={`products[${index}]`}
           />
+          {line.productId ? (
+            <Field
+              label="Quantity"
+              htmlFor={`p${index}-quantity`}
+              error={
+                fieldError?.field === `products[${index}].quantity` ? fieldError.message : undefined
+              }
+            >
+              <input
+                id={`p${index}-quantity`}
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                required
+                disabled={disabled}
+                value={line.quantity}
+                onChange={(event) => updateLine(index, { quantity: event.target.value })}
+              />
+            </Field>
+          ) : null}
         </div>
       ))}
 

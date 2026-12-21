@@ -27,6 +27,7 @@ export function NewComplaintPage() {
   const [dealerId, setDealerId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [originalInvoiceNumber, setOriginalInvoiceNumber] = useState('');
   const [city, setCity] = useState('');
   const [productLines, setProductLines] = useState<ProductLineDraft[]>([emptyProductLine()]);
   const [details, setDetails] = useState('');
@@ -80,6 +81,14 @@ export function NewComplaintPage() {
         });
         return;
       }
+      const quantity = Number(line.quantity);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        setFieldError({
+          field: `products[${index}].quantity`,
+          message: 'Enter a quantity of 1 or more.',
+        });
+        return;
+      }
     }
     setBusy(true);
     setFieldError(null);
@@ -89,11 +98,13 @@ export function NewComplaintPage() {
         dealerName,
         customerName: customerName.trim() || null,
         customerPhone: customerPhone.trim() || null,
+        originalInvoiceNumber: originalInvoiceNumber.trim() || null,
         city: city.trim() || null,
         products: productLines.map((line) => ({
           productId: Number(line.productId),
           sizeId: Number(line.sizeId),
           complaintTypeId: Number(line.complaintTypeId),
+          quantity: Number(line.quantity),
         })),
         details: details.trim(),
         suggestedResolution: suggestedResolution.trim() || null,
@@ -161,6 +172,18 @@ export function NewComplaintPage() {
       </Field>
       <Field label="Customer phone" htmlFor="phone">
         <input id="phone" className="input" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+      </Field>
+      <Field
+        label="Original invoice number"
+        htmlFor="invoice"
+        error={fieldError?.field === 'originalInvoiceNumber' ? fieldError.message : undefined}
+      >
+        <input
+          id="invoice"
+          className="input"
+          value={originalInvoiceNumber}
+          onChange={(e) => setOriginalInvoiceNumber(e.target.value)}
+        />
       </Field>
       <Field label="City" htmlFor="city">
         <input id="city" className="input" value={city} onChange={(e) => setCity(e.target.value)} />

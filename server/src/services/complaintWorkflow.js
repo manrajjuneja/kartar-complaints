@@ -146,6 +146,16 @@ async function normalizeProductLines(input) {
       `${fieldPrefix}.complaintTypeId`,
       'Complaint type'
     );
+    const quantity = Number(line.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw ApiError.badRequest('Enter a quantity of 1 or more.', {
+        field: `${fieldPrefix}.quantity`,
+      });
+    }
+    if (quantity > 1000000) {
+      throw ApiError.badRequest('Quantity is too large.', { field: `${fieldPrefix}.quantity` });
+    }
+    line.quantity = quantity;
   }
   return lines;
 }
@@ -156,16 +166,16 @@ async function replaceComplaintLines(tx, complaintId, lines) {
     const line = lines[index];
     await tx.insert(
       `INSERT INTO complaint_lines
-         (complaint_id, sort_order, product_id, size_id, complaint_type_id)
-       VALUES (?, ?, ?, ?, ?)`,
-      [complaintId, index, line.productId, line.sizeId, line.complaintTypeId]
+         (complaint_id, sort_order, product_id, size_id, complaint_type_id, quantity)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [complaintId, index, line.productId, line.sizeId, line.complaintTypeId, line.quantity || 1]
     );
   }
 }
 
 async function loadLines(complaintId) {
   return db.query(
-    `SELECT cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id,
+    `SELECT cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id, cl.quantity,
             p.code AS product_code, p.name AS product_name,
             s.label AS size_label, ct.name AS complaint_type_name
        FROM complaint_lines cl
@@ -182,7 +192,7 @@ async function loadLinesForComplaints(complaintIds) {
   if (!complaintIds.length) return new Map();
   const placeholders = complaintIds.map(() => '?').join(',');
   const rows = await db.query(
-    `SELECT cl.complaint_id, cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id,
+    `SELECT cl.complaint_id, cl.id, cl.sort_order, cl.product_id, cl.size_id, cl.complaint_type_id, cl.quantity,
             p.code AS product_code, p.name AS product_name,
             s.label AS size_label, ct.name AS complaint_type_name
        FROM complaint_lines cl
@@ -256,9 +266,10 @@ async function createComplaint(actor, input) {
 
     const id = await tx.insert(
       `INSERT INTO complaints (
-         reference_number, created_by, sending_material, status, dealer_name, customer_name, customer_phone, city,
+         reference_number, created_by, sending_material, status, dealer_name, customer_name, customer_phone,
+         original_invoice_number, city,
          product_id, size_id, complaint_type_id, details, suggested_resolution
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         referenceNumber,
         actor.id,
@@ -267,6 +278,7 @@ async function createComplaint(actor, input) {
         input.dealerName,
         input.customerName || null,
         input.customerPhone || null,
+        input.originalInvoiceNumber || null,
         input.city || null,
         primary.productId,
         primary.sizeId,
@@ -596,6 +608,7 @@ async function updateDetails(actor, complaintId, input) {
     dealerName: 'dealer_name',
     customerName: 'customer_name',
     customerPhone: 'customer_phone',
+    originalInvoiceNumber: 'original_invoice_number',
     city: 'city',
     details: 'details',
     suggestedResolution: 'suggested_resolution',
