@@ -31,7 +31,8 @@ push notifications. There is no app store.
 
 | Role | Can do |
 | ---- | ------ |
-| `RSH` | Raise complaints, see own records, confirm at the dual-confirm step |
+| `RSH` | Raise complaints, see own + Sales Manager team records, confirm at the dual-confirm step (own and team SM complaints) |
+| `SM` | Raise complaints under one parent RSH, see own records, early-edit own; cannot dual-confirm or close |
 | `BACK_OFFICE` | Confirm material, confirm after solution, enter cost, see open complaints |
 | `QC` | Record observations and solution (QC/RD), see open complaints |
 | `MANAGEMENT` | Close after both confirmations, enter cost, dashboards and reports |
@@ -39,10 +40,12 @@ push notifications. There is no app store.
 
 ## Pipeline
 
-On create the RSH must choose **sending material** yes or no.
+On create the RSH or Sales Manager must choose **sending material** yes or no.
 
-- **Yes:** AWAITING_MATERIAL → Back Office confirms → AWAITING_OBSERVATIONS → QC observations → QC solution → AWAITING_BO_RSH_CONFIRM → both confirm → AWAITING_CLOSURE → management closes
+- **Yes:** AWAITING_MATERIAL → Back Office confirms → AWAITING_OBSERVATIONS → QC observations → QC solution → AWAITING_BO_RSH_CONFIRM → Back Office and the confirming RSH both confirm → AWAITING_CLOSURE → management closes
 - **No:** skip material, start at AWAITING_OBSERVATIONS, then the same QC and close path
+
+For complaints raised by a Sales Manager, the **parent RSH** (not the SM) gives the dual-confirm. Management or Super Admin still close.
 
 ---
 

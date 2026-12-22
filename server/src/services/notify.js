@@ -9,6 +9,14 @@ function titleOf(complaint) {
   return complaint.display_title || complaint.dealer_name || `Complaint #${complaint.id}`;
 }
 
+/** User id that should dual-confirm as RSH (parent RSH for SM-created). */
+function rshConfirmerId(complaint) {
+  if (complaint.created_by_role === ROLES.SM && complaint.created_by_reports_to) {
+    return Number(complaint.created_by_reports_to);
+  }
+  return complaint.created_by ? Number(complaint.created_by) : null;
+}
+
 async function loadRecipient(userId) {
   return db.queryOne(
     'SELECT id, full_name, phone_e164, is_active FROM users WHERE id = ?',
@@ -118,6 +126,11 @@ async function complaintCreated(complaint, actor) {
     ? [ROLES.BACK_OFFICE, ROLES.QC, ROLES.SUPER_ADMIN]
     : [ROLES.QC, ROLES.SUPER_ADMIN];
   await deliverToRoles(roles, actor.id, payload);
+
+  // Parent RSH sees new SM complaints in their region.
+  if (actor.role === ROLES.SM && actor.reports_to_user_id && actor.reports_to_user_id !== actor.id) {
+    await deliver({ userId: actor.reports_to_user_id, ...payload });
+  }
 }
 
 async function materialReceived(complaint, actor) {
@@ -161,8 +174,26 @@ async function solutionRecorded(complaint, actor) {
   };
 
   await deliverToRoles([ROLES.BACK_OFFICE, ROLES.SUPER_ADMIN], actor.id, payload);
-  if (complaint.created_by !== actor.id) {
-    await deliver({ userId: complaint.created_by, ...payload });
+
+  const confirmerId = rshConfirmerId(complaint);
+  if (confirmerId && confirmerId !== actor.id) {
+    await deliver({ userId: confirmerId, ...payload });
+  }
+  // SM raiser is informed but does not confirm.
+  if (
+    complaint.created_by_role === ROLES.SM &&
+    complaint.created_by &&
+    complaint.created_by !== actor.id &&
+    Number(complaint.created_by) !== confirmerId
+  ) {
+    await deliver({
+      userId: complaint.created_by,
+      complaintId: complaint.id,
+      type: 'SOLUTION_RECORDED',
+      title: 'Solution recorded',
+      body: `${actor.full_name} suggested a solution for "${title}". Your RSH will confirm.`,
+      url: `/complaints/${complaint.id}`,
+    });
   }
 }
 
@@ -184,9 +215,10 @@ async function dualConfirmProgress(complaint, actor, which, advanced) {
     return;
   }
 
-  if (which === 'BACK_OFFICE' && !complaint.rsh_confirmed_at && complaint.created_by !== actor.id) {
+  const confirmerId = rshConfirmerId(complaint);
+  if (which === 'BACK_OFFICE' && !complaint.rsh_confirmed_at && confirmerId && confirmerId !== actor.id) {
     await deliver({
-      userId: complaint.created_by,
+      userId: confirmerId,
       complaintId: complaint.id,
       type: 'BO_CONFIRMED',
       title: 'Back Office confirmed — your turn',
@@ -228,6 +260,8 @@ async function complaintCommented(complaint, actor, note) {
   const title = titleOf(complaint);
   const ids = new Set();
   ids.add(complaint.created_by);
+  const confirmerId = rshConfirmerId(complaint);
+  if (confirmerId) ids.add(confirmerId);
   const staff = await usersWithRoles(
     [ROLES.QC, ROLES.BACK_OFFICE, ROLES.MANAGEMENT, ROLES.SUPER_ADMIN],
     actor.id

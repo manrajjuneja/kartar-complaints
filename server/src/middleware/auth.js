@@ -11,8 +11,10 @@ const ROLES = {
   QC: 'QC',
   BACK_OFFICE: 'BACK_OFFICE',
   RSH: 'RSH',
+  SM: 'SM',
 };
 const ADMIN_ROLES = [ROLES.SUPER_ADMIN, ROLES.MANAGEMENT];
+const CREATOR_ROLES = [ROLES.RSH, ROLES.SM, ROLES.SUPER_ADMIN, ROLES.MANAGEMENT];
 
 function signToken(user) {
   return jwt.sign(
@@ -53,10 +55,12 @@ const authenticate = asyncHandler(async (req, res, next) => {
 
   const user = await db.queryOne(
     `SELECT u.id, u.username, u.full_name, u.role, u.phone_e164, u.department_id,
-            u.designation, u.must_change_password, u.token_version, u.is_active,
-            d.name AS department_name
+            u.reports_to_user_id, u.designation, u.must_change_password, u.token_version,
+            u.is_active, d.name AS department_name,
+            mgr.full_name AS reports_to_name
        FROM users u
        LEFT JOIN departments d ON d.id = u.department_id
+       LEFT JOIN users mgr ON mgr.id = u.reports_to_user_id
       WHERE u.id = ?`,
     [payload.sub]
   );
@@ -115,7 +119,7 @@ function seesEverything(user) {
 }
 
 function canCreateComplaints(user) {
-  return user.role === ROLES.RSH || user.role === ROLES.SUPER_ADMIN || user.role === ROLES.MANAGEMENT;
+  return CREATOR_ROLES.includes(user.role);
 }
 
 function isQc(user) {
@@ -130,9 +134,24 @@ function isManagement(user) {
   return user.role === ROLES.MANAGEMENT || user.role === ROLES.SUPER_ADMIN;
 }
 
+function isRsh(user) {
+  return user.role === ROLES.RSH;
+}
+
+function isSm(user) {
+  return user.role === ROLES.SM;
+}
+
+/** SQL fragment: complaints this RSH owns or that their SMs raised. */
+function rshTeamCreatedBySql(alias = '') {
+  const col = alias ? `${alias}.created_by` : 'created_by';
+  return `(${col} = ? OR ${col} IN (SELECT id FROM users WHERE reports_to_user_id = ?))`;
+}
+
 module.exports = {
   ROLES,
   ADMIN_ROLES,
+  CREATOR_ROLES,
   signToken,
   authenticate,
   requireRole,
@@ -145,4 +164,7 @@ module.exports = {
   isQc,
   isBackOffice,
   isManagement,
+  isRsh,
+  isSm,
+  rshTeamCreatedBySql,
 };

@@ -4,7 +4,7 @@ const express = require('express');
 const db = require('../db/pool');
 const { asyncHandler } = require('../middleware/errors');
 const { V, validate } = require('../middleware/validate');
-const { seesEverything, ROLES } = require('../middleware/auth');
+const { seesEverything, ROLES, rshTeamCreatedBySql } = require('../middleware/auth');
 const workflow = require('../services/complaintWorkflow');
 const presenters = require('../services/presenters');
 
@@ -49,6 +49,10 @@ function productLineValidator(value, field) {
 function visibilityWhere(user) {
   if (seesEverything(user)) return { sql: '', params: [] };
   if (user.role === ROLES.QC || user.role === ROLES.BACK_OFFICE) return { sql: '', params: [] };
+  if (user.role === ROLES.RSH) {
+    return { sql: rshTeamCreatedBySql(), params: [user.id, user.id] };
+  }
+  // SM (and any other field role): own complaints only.
   return { sql: 'created_by = ?', params: [user.id] };
 }
 
@@ -106,6 +110,14 @@ router.get(
         where.push("status IN ('AWAITING_OBSERVATIONS','OBSERVATIONS')");
       } else if (user.role === ROLES.MANAGEMENT) {
         where.push("status = 'AWAITING_CLOSURE'");
+      } else if (user.role === ROLES.RSH) {
+        where.push(
+          `status = 'AWAITING_BO_RSH_CONFIRM' AND rsh_confirmed_at IS NULL AND ${rshTeamCreatedBySql()}`
+        );
+        params.push(user.id, user.id);
+      } else if (user.role === ROLES.SM) {
+        // SM never dual-confirms; no "needs my action" for confirm.
+        where.push('1=0');
       } else {
         where.push("status = 'AWAITING_BO_RSH_CONFIRM' AND created_by = ? AND rsh_confirmed_at IS NULL");
         params.push(user.id);

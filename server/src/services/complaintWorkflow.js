@@ -11,6 +11,7 @@ const {
   isQc,
   isBackOffice,
   isManagement,
+  isSm,
 } = require('../middleware/auth');
 
 /**
@@ -55,19 +56,53 @@ const STATUS_LABELS = {
 
 function assertCanCreate(user) {
   if (!canCreateComplaints(user)) {
-    throw ApiError.forbidden('Only an RSH can raise a complaint.');
+    throw ApiError.forbidden('Only an RSH or Sales Manager can raise a complaint.');
   }
+}
+
+/**
+ * Who may give the dual-confirm "as RSH" step.
+ * SM never can. For SM-created complaints, only the parent RSH (or SA).
+ * Otherwise the creator (or SA), matching historical RSH behaviour.
+ */
+function canConfirmAsRsh(user, complaint) {
+  if (user.role === ROLES.SUPER_ADMIN) return true;
+  if (isSm(user)) return false;
+
+  const creatorRole = complaint.created_by_role;
+  if (creatorRole === ROLES.SM) {
+    return (
+      user.role === ROLES.RSH &&
+      complaint.created_by_reports_to != null &&
+      Number(complaint.created_by_reports_to) === Number(user.id)
+    );
+  }
+
+  return complaint.created_by === user.id;
 }
 
 function canView(user, complaint) {
   if (seesEverything(user)) return true;
   if (user.role === ROLES.QC || user.role === ROLES.BACK_OFFICE) return true;
-  return complaint.created_by === user.id;
+  if (complaint.created_by === user.id) return true;
+  if (
+    user.role === ROLES.RSH &&
+    complaint.created_by_reports_to != null &&
+    Number(complaint.created_by_reports_to) === Number(user.id)
+  ) {
+    return true;
+  }
+  return false;
 }
 
 async function loadRaw(complaintId) {
   const row = await db.queryOne(
-    'SELECT * FROM complaints WHERE id = ? AND deleted_at IS NULL',
+    `SELECT c.*,
+            creator.role AS created_by_role,
+            creator.reports_to_user_id AS created_by_reports_to
+       FROM complaints c
+       JOIN users creator ON creator.id = c.created_by
+      WHERE c.id = ? AND c.deleted_at IS NULL`,
     [complaintId]
   );
   if (!row) throw ApiError.notFound('That complaint does not exist.');
@@ -239,11 +274,12 @@ function availableActions(user, complaint) {
       open &&
       complaint.status === STATUS.AWAITING_BO_RSH_CONFIRM &&
       !complaint.rsh_confirmed_at &&
-      (isCreator || superAdmin),
+      canConfirmAsRsh(user, complaint),
     close: open && complaint.status === STATUS.AWAITING_CLOSURE && (isManagement(user) || superAdmin),
     setCost: open && (isBackOffice(user) || isManagement(user) || superAdmin),
     comment: true,
     attach: open,
+    // SM creator may edit early; parent RSH may view but not edit SM complaints (v1).
     edit: open && early && (isCreator || superAdmin),
   };
 }
@@ -475,8 +511,12 @@ async function confirmAsRsh(actor, complaintId, note) {
   if (complaint.rsh_confirmed_at) {
     throw ApiError.conflict('The RSH has already confirmed this complaint.');
   }
-  if (actor.role !== ROLES.SUPER_ADMIN && complaint.created_by !== actor.id) {
-    throw ApiError.forbidden('Only the RSH who raised this complaint can confirm it.');
+  if (!canConfirmAsRsh(actor, complaint)) {
+    throw ApiError.forbidden(
+      complaint.created_by_role === ROLES.SM
+        ? 'Only the parent RSH can confirm a Sales Manager complaint.'
+        : 'Only the RSH who raised this complaint can confirm it.'
+    );
   }
 
   let advanced = false;
@@ -709,6 +749,7 @@ module.exports = {
   OPEN_STATUSES,
   STATUS_LABELS,
   canView,
+  canConfirmAsRsh,
   loadRaw,
   loadVisible,
   loadView,

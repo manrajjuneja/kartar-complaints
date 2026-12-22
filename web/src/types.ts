@@ -1,4 +1,4 @@
-export type Role = 'SUPER_ADMIN' | 'MANAGEMENT' | 'QC' | 'BACK_OFFICE' | 'RSH';
+export type Role = 'SUPER_ADMIN' | 'MANAGEMENT' | 'QC' | 'BACK_OFFICE' | 'RSH' | 'SM';
 
 export type ComplaintStatus =
   | 'AWAITING_MATERIAL'
@@ -19,6 +19,8 @@ export interface CurrentUser {
   designation: string | null;
   departmentId: number | null;
   departmentName: string | null;
+  reportsToUserId: number | null;
+  reportsToName: string | null;
   mustChangePassword: boolean;
   isAdmin: boolean;
   isSuperAdmin: boolean;
@@ -26,6 +28,7 @@ export interface CurrentUser {
   isQc: boolean;
   isBackOffice: boolean;
   isRsh: boolean;
+  isSm: boolean;
   canCreateComplaints: boolean;
 }
 
@@ -37,6 +40,8 @@ export interface Person {
   designation: string | null;
   departmentId: number | null;
   departmentName: string | null;
+  reportsToUserId?: number | null;
+  reportsToName?: string | null;
   isActive: boolean;
   phone?: string | null;
   lastLoginAt?: string | null;

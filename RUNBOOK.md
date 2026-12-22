@@ -121,7 +121,8 @@ Do this in the app, not in the database.
 2. **Account → People → Add**.
 3. Fill in the full name and a username (their first name and surname initial works well, for example `harpreet.s`).
 4. Set the role:
-   - **RSH** — raises complaints and confirms at the dual-confirm step. Sees their own records.
+   - **RSH** — raises complaints and confirms at the dual-confirm step (own complaints and those raised by their Sales Managers). Sees own + team SM records.
+   - **Sales Manager (SM)** — raises complaints under one parent RSH. Sees own records only. Cannot dual-confirm or close; the parent RSH confirms. When you pick this role, choose **Reports to RSH**.
    - **Back Office** — confirms material, confirms after solution, can enter cost.
    - **QC** — records observations and the solution.
    - **Management** — closes after both confirmations, dashboards and reports, can enter cost.

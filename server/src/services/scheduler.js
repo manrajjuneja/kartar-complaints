@@ -53,8 +53,11 @@ async function sendDailyDigest() {
     } else if (user.role === ROLES.RSH) {
       const row = await db.queryOne(
         `SELECT COUNT(*) AS total FROM v_complaints
-          WHERE created_by = ? AND status = 'AWAITING_BO_RSH_CONFIRM' AND rsh_confirmed_at IS NULL`,
-        [user.id]
+          WHERE status = 'AWAITING_BO_RSH_CONFIRM' AND rsh_confirmed_at IS NULL
+            AND (created_by = ? OR created_by IN (
+                  SELECT id FROM users WHERE reports_to_user_id = ?
+                ))`,
+        [user.id, user.id]
       );
       awaitingCount = Number(row.total);
       label = 'waiting for your confirmation';
