@@ -644,6 +644,8 @@ async function updateDetails(actor, complaintId, input) {
 
   const updates = [];
   const params = [];
+  // Columns that must never be written as SQL NULL (schema NOT NULL).
+  const requiredColumns = new Set(['dealer_name', 'details']);
   const fields = {
     dealerName: 'dealer_name',
     customerName: 'customer_name',
@@ -654,10 +656,12 @@ async function updateDetails(actor, complaintId, input) {
     suggestedResolution: 'suggested_resolution',
   };
   for (const [key, column] of Object.entries(fields)) {
-    if (input[key] !== undefined) {
-      updates.push(`${column} = ?`);
-      params.push(input[key]);
-    }
+    if (input[key] === undefined) continue;
+    // Skip nulls for required columns so a partial PATCH cannot wipe them.
+    // Optional columns may still be cleared with an explicit null/empty body field.
+    if (input[key] === null && requiredColumns.has(column)) continue;
+    updates.push(`${column} = ?`);
+    params.push(input[key]);
   }
 
   let lines = null;
