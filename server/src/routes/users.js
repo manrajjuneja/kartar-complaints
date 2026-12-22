@@ -12,7 +12,14 @@ const presenters = require('../services/presenters');
 
 const router = express.Router();
 
-const ROLE_VALUES = [ROLES.SUPER_ADMIN, ROLES.MANAGEMENT, ROLES.QC, ROLES.BACK_OFFICE, ROLES.RSH];
+const ROLE_VALUES = [
+  ROLES.SUPER_ADMIN,
+  ROLES.MANAGEMENT,
+  ROLES.QC,
+  ROLES.BACK_OFFICE,
+  ROLES.RSH,
+  ROLES.SM,
+];
 const USERNAME_PATTERN = /^[a-z0-9._-]+$/;
 const OPEN_STATUSES = [
   'AWAITING_MATERIAL',
@@ -26,14 +33,59 @@ const OPEN_STATUSES = [
 
 async function loadUser(id) {
   const row = await db.queryOne(
-    `SELECT u.*, d.name AS department_name
+    `SELECT u.*, d.name AS department_name, mgr.full_name AS reports_to_name
        FROM users u
        LEFT JOIN departments d ON d.id = u.department_id
+       LEFT JOIN users mgr ON mgr.id = u.reports_to_user_id
       WHERE u.id = ?`,
     [id]
   );
   if (!row) throw ApiError.notFound('That person is not in the system.');
   return row;
+}
+
+async function assertValidReportsTo(role, reportsToUserId, excludeUserId = null) {
+  if (role === ROLES.SM) {
+    if (!reportsToUserId) {
+      throw ApiError.badRequest('A Sales Manager must report to an RSH.', {
+        field: 'reportsToUserId',
+      });
+    }
+    if (excludeUserId && Number(reportsToUserId) === Number(excludeUserId)) {
+      throw ApiError.badRequest('A Sales Manager cannot report to themselves.', {
+        field: 'reportsToUserId',
+      });
+    }
+    const manager = await db.queryOne(
+      'SELECT id, role, is_active FROM users WHERE id = ?',
+      [reportsToUserId]
+    );
+    if (!manager || manager.role !== ROLES.RSH) {
+      throw ApiError.badRequest('Reports-to must be an RSH account.', {
+        field: 'reportsToUserId',
+      });
+    }
+    if (!manager.is_active) {
+      throw ApiError.badRequest('That RSH is inactive. Choose an active RSH.', {
+        field: 'reportsToUserId',
+      });
+    }
+    return reportsToUserId;
+  }
+  if (reportsToUserId) {
+    throw ApiError.badRequest('Only a Sales Manager can have a reports-to RSH.', {
+      field: 'reportsToUserId',
+    });
+  }
+  return null;
+}
+
+async function countReportingSms(rshUserId) {
+  const row = await db.queryOne(
+    "SELECT COUNT(*) AS total FROM users WHERE reports_to_user_id = ? AND role = 'SM'",
+    [rshUserId]
+  );
+  return Number(row.total);
 }
 
 async function countOtherActiveSuperAdmins(excludeUserId) {
@@ -95,9 +147,10 @@ router.get(
 
     const rows = await db.query(
       `SELECT u.id, u.username, u.full_name, u.role, u.phone_e164, u.designation,
-              u.department_id, u.is_active, u.must_change_password, u.last_login_at,
-              u.joined_at, u.created_at,
+              u.department_id, u.reports_to_user_id, u.is_active, u.must_change_password,
+              u.last_login_at, u.joined_at, u.created_at,
               d.name AS department_name,
+              mgr.full_name AS reports_to_name,
               (SELECT COUNT(*) FROM push_subscriptions p WHERE p.user_id = u.id) AS device_count,
               (SELECT COUNT(*) FROM complaints t
                 WHERE t.deleted_at IS NULL
@@ -105,6 +158,7 @@ router.get(
                   AND t.created_by = u.id) AS open_task_count
          FROM users u
          LEFT JOIN departments d ON d.id = u.department_id
+         LEFT JOIN users mgr ON mgr.id = u.reports_to_user_id
         ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
         ORDER BY u.is_active DESC, u.full_name ASC`,
       params
@@ -162,10 +216,12 @@ router.post(
       phone: V.phone({ label: 'Mobile number' }),
       designation: V.string({ max: 100 }),
       departmentId: V.id({ label: 'Department' }),
+      reportsToUserId: V.id({ label: 'Reports to RSH' }),
     },
   }),
   asyncHandler(async (req, res) => {
-    const { username, fullName, role, phone, designation, departmentId } = req.valid.body;
+    const { username, fullName, role, phone, designation, departmentId, reportsToUserId } =
+      req.valid.body;
 
     const existing = await db.queryOne('SELECT id FROM users WHERE username = ?', [username]);
     if (existing) {
@@ -177,6 +233,8 @@ router.post(
       if (!department) throw ApiError.badRequest('That department does not exist.', { field: 'departmentId' });
     }
 
+    const resolvedReportsTo = await assertValidReportsTo(role, reportsToUserId || null);
+
     // A hash of a value nobody is told, so the password column is never empty.
     // Login is blocked until they complete the join, regardless.
     const passwordHash = await passwords.hashPassword(passwords.generateTemporaryPassword());
@@ -184,9 +242,9 @@ router.post(
     const id = await db.insert(
       `INSERT INTO users
          (username, full_name, password_hash, role, phone_e164, designation, department_id,
-          must_change_password, is_active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)`,
-      [username, fullName, passwordHash, role, phone, designation, departmentId]
+          reports_to_user_id, must_change_password, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 1)`,
+      [username, fullName, passwordHash, role, phone, designation, departmentId, resolvedReportsTo]
     );
 
     const invite = await invites.issue(id, req.user.id);
@@ -218,6 +276,8 @@ router.patch(
       departmentId: V.id({ label: 'Department' }),
       clearDepartment: V.bool({ default: false }),
       clearPhone: V.bool({ default: false }),
+      reportsToUserId: V.id({ label: 'Reports to RSH' }),
+      clearReportsTo: V.bool({ default: false }),
     },
   }),
   asyncHandler(async (req, res) => {
@@ -232,6 +292,30 @@ router.patch(
           'This is the only active super administrator. Promote somebody else first.'
         );
       }
+    }
+
+    const nextRole = body.role || target.role;
+    if (body.role && body.role !== target.role && target.role === ROLES.RSH) {
+      const sms = await countReportingSms(id);
+      if (sms > 0) {
+        throw ApiError.conflict(
+          `Reassign ${sms} Sales Manager(s) who report to this RSH before changing their role.`
+        );
+      }
+    }
+
+    const reportsToTouched =
+      body.clearReportsTo ||
+      body.reportsToUserId !== undefined ||
+      (body.role && body.role !== target.role);
+    let nextReportsTo = target.reports_to_user_id || null;
+    if (reportsToTouched) {
+      if (nextRole !== ROLES.SM || body.clearReportsTo) {
+        nextReportsTo = null;
+      } else if (body.reportsToUserId !== undefined) {
+        nextReportsTo = body.reportsToUserId;
+      }
+      nextReportsTo = await assertValidReportsTo(nextRole, nextReportsTo, id);
     }
 
     const updates = [];
@@ -260,6 +344,10 @@ router.patch(
     } else if (body.departmentId) {
       updates.push('department_id = ?');
       params.push(body.departmentId);
+    }
+    if (reportsToTouched) {
+      updates.push('reports_to_user_id = ?');
+      params.push(nextReportsTo);
     }
 
     // A role change must invalidate tokens, otherwise a demoted admin keeps
@@ -307,6 +395,15 @@ router.delete(
       if (others === 0) {
         throw ApiError.conflict(
           'This is the only active super administrator. Promote somebody else first.'
+        );
+      }
+    }
+
+    if (target.role === ROLES.RSH) {
+      const sms = await countReportingSms(id);
+      if (sms > 0) {
+        throw ApiError.conflict(
+          `Reassign ${sms} Sales Manager(s) who report to this RSH before deleting the account.`
         );
       }
     }
@@ -397,6 +494,15 @@ router.post(
       if (others === 0) {
         throw ApiError.conflict(
           'This is the only active super administrator. Promote somebody else first.'
+        );
+      }
+    }
+
+    if (!isActive && target.role === ROLES.RSH) {
+      const sms = await countReportingSms(id);
+      if (sms > 0) {
+        throw ApiError.conflict(
+          `Reassign ${sms} Sales Manager(s) who report to this RSH before deactivating.`
         );
       }
     }

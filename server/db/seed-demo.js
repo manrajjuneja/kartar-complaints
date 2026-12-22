@@ -24,6 +24,14 @@ const PEOPLE = [
   { username: 'demo.bo', fullName: 'Neha Sharma', role: 'BACK_OFFICE', department: 'Back Office', designation: 'Coordinator' },
   { username: 'demo.rsh1', fullName: 'Harpreet Singh', role: 'RSH', department: 'Sales North', designation: 'RSH North' },
   { username: 'demo.rsh2', fullName: 'Amit Kumar', role: 'RSH', department: 'Sales West', designation: 'RSH West' },
+  {
+    username: 'demo.sm1',
+    fullName: 'Gurpreet Singh',
+    role: 'SM',
+    department: 'Sales North',
+    designation: 'SM North',
+    reportsTo: 'demo.rsh1',
+  },
 ];
 
 const DEALERS = ['Ludhiana Traders', 'Pune Valves Mart', 'Chennai Pipe House', 'Jaipur Sanitary'];
@@ -89,18 +97,45 @@ async function main() {
   }
 
   const people = [];
-  for (const person of PEOPLE) {
+  // Insert RSH (and other non-SM) first so SM reports_to can resolve.
+  const orderedPeople = [
+    ...PEOPLE.filter((person) => person.role !== 'SM'),
+    ...PEOPLE.filter((person) => person.role === 'SM'),
+  ];
+  for (const person of orderedPeople) {
     const existing = await db.queryOne('SELECT id, username, role FROM users WHERE username = ?', [
       person.username,
     ]);
     if (existing) {
+      if (person.role === 'SM' && person.reportsTo) {
+        const manager = people.find((p) => p.username === person.reportsTo);
+        if (manager) {
+          await db.execute(
+            'UPDATE users SET reports_to_user_id = ? WHERE id = ? AND role = ?',
+            [manager.id, existing.id, 'SM']
+          );
+        }
+      }
       people.push({ ...person, id: existing.id });
       continue;
     }
+    let reportsToId = null;
+    if (person.role === 'SM' && person.reportsTo) {
+      const manager =
+        people.find((p) => p.username === person.reportsTo) ||
+        (await db.queryOne('SELECT id FROM users WHERE username = ? AND role = ?', [
+          person.reportsTo,
+          'RSH',
+        ]));
+      reportsToId = manager?.id || null;
+      if (!reportsToId) {
+        throw new Error(`Demo SM ${person.username} needs RSH ${person.reportsTo} first.`);
+      }
+    }
     const id = await db.insert(
       `INSERT INTO users (username, full_name, password_hash, role, department_id, designation,
-                          must_change_password, is_active, joined_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, 1, UTC_TIMESTAMP())`,
+                          reports_to_user_id, must_change_password, is_active, joined_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1, UTC_TIMESTAMP())`,
       [
         person.username,
         `${DEMO_TAG} ${person.fullName}`,
@@ -108,6 +143,7 @@ async function main() {
         person.role,
         deptIds.get(person.department),
         person.designation,
+        reportsToId,
       ]
     );
     people.push({ ...person, id });
@@ -124,6 +160,8 @@ async function main() {
   }
   const types = await db.query('SELECT id FROM complaint_types WHERE is_active = 1');
   const rsh = people.filter((p) => p.role === 'RSH');
+  const sm = people.filter((p) => p.role === 'SM');
+  const raisers = [...rsh, ...sm];
   const qc = people.find((p) => p.role === 'QC');
   const bo = people.find((p) => p.role === 'BACK_OFFICE');
   const mgmt = people.find((p) => p.role === 'MANAGEMENT');
@@ -139,7 +177,7 @@ async function main() {
 
   let created = 0;
   for (let i = 0; i < 18; i += 1) {
-    const creator = pick(rsh);
+    const creator = pick(raisers.length ? raisers : rsh);
     const sending = i % 3 !== 0;
     const stage = stages[i % stages.length];
     const initial = sending ? 'AWAITING_MATERIAL' : 'AWAITING_OBSERVATIONS';

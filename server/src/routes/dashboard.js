@@ -4,7 +4,7 @@ const express = require('express');
 const db = require('../db/pool');
 const { asyncHandler } = require('../middleware/errors');
 const { V, validate } = require('../middleware/validate');
-const { requireAdmin, ROLES } = require('../middleware/auth');
+const { requireAdmin, ROLES, rshTeamCreatedBySql } = require('../middleware/auth');
 const dates = require('../utils/dates');
 const presenters = require('../services/presenters');
 
@@ -150,7 +150,7 @@ router.get(
          LEFT JOIN departments d ON d.id = u.department_id
          LEFT JOIN v_complaints c ON c.created_by = u.id
               ${filters.length ? `AND ${filters.join(' AND ')}` : ''}
-        WHERE u.is_active = 1 AND u.role IN ('RSH','SUPER_ADMIN','MANAGEMENT')
+        WHERE u.is_active = 1 AND u.role IN ('RSH','SM','SUPER_ADMIN','MANAGEMENT')
         GROUP BY u.id, u.full_name, u.role, d.name
         HAVING created_total > 0
         ORDER BY open_count DESC, created_total DESC`,
@@ -218,6 +218,8 @@ router.get(
     const actionParams = [];
     let mineWhere = 'created_by = ?';
     const mineParams = [user.id];
+    let summaryScope = '1=1';
+    const summaryScopeParams = [];
 
     if (role === ROLES.SUPER_ADMIN) {
       actionWhere = `status IN ('AWAITING_MATERIAL','AWAITING_OBSERVATIONS','OBSERVATIONS','AWAITING_BO_RSH_CONFIRM','AWAITING_CLOSURE')`;
@@ -228,9 +230,23 @@ router.get(
       actionWhere = `status IN ('AWAITING_OBSERVATIONS','OBSERVATIONS')`;
     } else if (role === ROLES.MANAGEMENT) {
       actionWhere = `status = 'AWAITING_CLOSURE'`;
+    } else if (role === ROLES.RSH) {
+      actionWhere = `status = 'AWAITING_BO_RSH_CONFIRM' AND rsh_confirmed_at IS NULL AND ${rshTeamCreatedBySql()}`;
+      actionParams.push(user.id, user.id);
+      mineWhere = rshTeamCreatedBySql();
+      mineParams.splice(0, mineParams.length, user.id, user.id);
+      summaryScope = rshTeamCreatedBySql();
+      summaryScopeParams.push(user.id, user.id);
+    } else if (role === ROLES.SM) {
+      // SM never dual-confirms; no action queue for that step.
+      actionWhere = '1=0';
+      summaryScope = 'created_by = ?';
+      summaryScopeParams.push(user.id);
     } else {
       actionWhere = `status = 'AWAITING_BO_RSH_CONFIRM' AND created_by = ? AND rsh_confirmed_at IS NULL`;
       actionParams.push(user.id);
+      summaryScope = 'created_by = ?';
+      summaryScopeParams.push(user.id);
     }
 
     const summaryRow = await db.queryOne(
@@ -244,10 +260,8 @@ router.get(
          SUM(status = 'CLOSED') AS closed,
          SUM(cost_amount IS NULL AND is_open = 1) AS missing_cost
        FROM v_complaints
-      WHERE ${
-        role === ROLES.RSH ? 'created_by = ?' : '1=1'
-      }`,
-      role === ROLES.RSH ? [...actionParams, user.id] : actionParams
+      WHERE ${summaryScope}`,
+      [...actionParams, ...summaryScopeParams]
     );
 
     const actionItems = await db.query(
@@ -259,7 +273,7 @@ router.get(
     );
 
     const myOpen =
-      role === ROLES.RSH
+      role === ROLES.RSH || role === ROLES.SM
         ? await db.query(
             `SELECT * FROM v_complaints
               WHERE ${mineWhere} AND is_open = 1

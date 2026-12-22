@@ -23,6 +23,8 @@ function publicUser(row, { includeContact = false } = {}) {
     designation: row.designation || null,
     departmentId: row.department_id || null,
     departmentName: row.department_name || null,
+    reportsToUserId: row.reports_to_user_id || null,
+    reportsToName: row.reports_to_name || null,
     isActive: row.is_active === undefined ? true : Boolean(row.is_active),
   };
   if (includeContact) {
@@ -45,6 +47,8 @@ function currentUser(row) {
     designation: row.designation || null,
     departmentId: row.department_id || null,
     departmentName: row.department_name || null,
+    reportsToUserId: row.reports_to_user_id || null,
+    reportsToName: row.reports_to_name || null,
     mustChangePassword: Boolean(row.must_change_password),
     isAdmin: row.role === 'MANAGEMENT' || row.role === 'SUPER_ADMIN',
     isSuperAdmin: row.role === 'SUPER_ADMIN',
@@ -52,8 +56,12 @@ function currentUser(row) {
     isQc: row.role === 'QC' || row.role === 'SUPER_ADMIN',
     isBackOffice: row.role === 'BACK_OFFICE' || row.role === 'SUPER_ADMIN',
     isRsh: row.role === 'RSH',
+    isSm: row.role === 'SM',
     canCreateComplaints:
-      row.role === 'RSH' || row.role === 'SUPER_ADMIN' || row.role === 'MANAGEMENT',
+      row.role === 'RSH' ||
+      row.role === 'SM' ||
+      row.role === 'SUPER_ADMIN' ||
+      row.role === 'MANAGEMENT',
   };
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAsync } from '../hooks/useAsync';
+import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { ApiError, api } from '../services/api';
 import type { ComplaintEvent } from '../types';
@@ -41,6 +42,7 @@ function Stage({ label, done, current, detail }: { label: string; done: boolean;
 export function ComplaintDetailPage() {
   const { id } = useParams();
   const complaintId = Number(id);
+  const { user } = useAuth();
   const { showToast, showError } = useToast();
   const { data, loading, error, reload } = useAsync(
     (signal) => api.getComplaint(complaintId, signal),
@@ -424,7 +426,11 @@ export function ComplaintDetailPage() {
 
       {actions?.confirmAsRsh && (
         <ActionCard title="RSH confirmation" busy={busy} onSubmit={() => run(() => api.confirmRsh(complaintId, note || undefined), 'Confirmed.')}>
-          <p className="text-small text-muted">You raised this complaint. Confirm the proposed solution.</p>
+          <p className="text-small text-muted">
+            {complaint?.createdBy?.id === user?.id
+              ? 'You raised this complaint. Confirm the proposed solution.'
+              : 'Confirm the proposed solution for this Sales Manager complaint.'}
+          </p>
         </ActionCard>
       )}
 

@@ -128,6 +128,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   QC: 'QC / RD',
   BACK_OFFICE: 'Back Office',
   RSH: 'RSH',
+  SM: 'Sales Manager',
 };
 
 export function rupees(value?: number | null): string {

@@ -6,11 +6,13 @@ import { api } from '../services/api';
 import type { JoinInvite, Person, Role } from '../types';
 import { formatDate, formatDateTime, ROLE_LABELS } from '../services/format';
 import { Modal } from '../components/Modal';
+import { PersonPicker } from '../components/PersonPicker';
 import { Avatar, Banner, ErrorState, Field, SkeletonList, Spinner } from '../components/Ui';
 import { PlusIcon } from '../components/Icons';
 
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: 'RSH', label: 'RSH — raises complaints' },
+  { value: 'RSH', label: 'RSH — raises complaints, confirms for own SMs' },
+  { value: 'SM', label: 'Sales Manager — raises complaints under an RSH' },
   { value: 'QC', label: 'QC / RD — observations and solution' },
   { value: 'BACK_OFFICE', label: 'Back Office — material and confirmation' },
   { value: 'MANAGEMENT', label: 'Management — closes complaints' },
@@ -106,6 +108,7 @@ export function PeoplePage() {
     phone: '',
     designation: '',
     departmentId: '',
+    reportsToUserId: '',
   });
 
   function resetForm() {
@@ -116,10 +119,15 @@ export function PeoplePage() {
       phone: '',
       designation: '',
       departmentId: '',
+      reportsToUserId: '',
     });
   }
 
   async function createPerson() {
+    if (form.role === 'SM' && !form.reportsToUserId) {
+      showToast('Choose the RSH this Sales Manager reports to.', 'error');
+      return;
+    }
     setBusy(true);
     try {
       const response = await api.createPerson({
@@ -129,6 +137,7 @@ export function PeoplePage() {
         phone: form.phone.trim() || undefined,
         designation: form.designation.trim() || undefined,
         departmentId: form.departmentId || undefined,
+        reportsToUserId: form.role === 'SM' ? form.reportsToUserId : undefined,
       });
       setIssued({
         person: response.user.fullName,
@@ -147,6 +156,10 @@ export function PeoplePage() {
 
   async function saveEdits() {
     if (!editing) return;
+    if (form.role === 'SM' && !form.reportsToUserId) {
+      showToast('Choose the RSH this Sales Manager reports to.', 'error');
+      return;
+    }
     setBusy(true);
     try {
       await api.updatePerson(editing.id, {
@@ -157,6 +170,8 @@ export function PeoplePage() {
         designation: form.designation.trim(),
         departmentId: form.departmentId || undefined,
         clearDepartment: !form.departmentId,
+        reportsToUserId: form.role === 'SM' ? form.reportsToUserId : undefined,
+        clearReportsTo: form.role !== 'SM',
       });
       showToast('Saved.', 'success');
       setEditing(null);
@@ -247,9 +262,14 @@ export function PeoplePage() {
       phone: person.phone || '',
       designation: person.designation || '',
       departmentId: person.departmentId ? String(person.departmentId) : '',
+      reportsToUserId: person.reportsToUserId ? String(person.reportsToUserId) : '',
     });
     setEditing(person);
   }
+
+  const rshPeople = (people.data || []).filter(
+    (person) => person.role === 'RSH' && person.isActive
+  );
 
   if (people.loading && !people.data) return <SkeletonList rows={5} />;
   if (people.error) return <ErrorState message={people.error} onRetry={people.reload} />;
@@ -319,6 +339,9 @@ export function PeoplePage() {
               </span>
               <span className="person-row__meta">
                 {ROLE_LABELS[person.role]}
+                {person.role === 'SM' && person.reportsToName
+                  ? ` \u00b7 under ${person.reportsToName}`
+                  : ''}
                 {person.departmentName ? ` \u00b7 ${person.departmentName}` : ''}
                 {person.openTaskCount ? ` \u00b7 ${person.openTaskCount} open` : ''}
               </span>
@@ -483,7 +506,14 @@ export function PeoplePage() {
             id="role"
             className="select"
             value={form.role}
-            onChange={(event) => setForm({ ...form, role: event.target.value as Role })}
+            onChange={(event) => {
+              const role = event.target.value as Role;
+              setForm({
+                ...form,
+                role,
+                reportsToUserId: role === 'SM' ? form.reportsToUserId : '',
+              });
+            }}
           >
             {ROLE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -492,6 +522,23 @@ export function PeoplePage() {
             ))}
           </select>
         </Field>
+
+        {form.role === 'SM' && (
+          <Field
+            label="Reports to RSH"
+            htmlFor="reportsTo"
+            hint="Required. This RSH confirms the Sales Manager’s complaints."
+          >
+            <PersonPicker
+              id="reportsTo"
+              people={rshPeople}
+              value={form.reportsToUserId}
+              onChange={(reportsToUserId) => setForm({ ...form, reportsToUserId })}
+              placeholder="Type an RSH name"
+              required
+            />
+          </Field>
+        )}
 
         <Field label="Department" htmlFor="department">
           <select
@@ -605,7 +652,14 @@ export function PeoplePage() {
             id="editRole"
             className="select"
             value={form.role}
-            onChange={(event) => setForm({ ...form, role: event.target.value as Role })}
+            onChange={(event) => {
+              const role = event.target.value as Role;
+              setForm({
+                ...form,
+                role,
+                reportsToUserId: role === 'SM' ? form.reportsToUserId : '',
+              });
+            }}
           >
             {ROLE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -614,6 +668,23 @@ export function PeoplePage() {
             ))}
           </select>
         </Field>
+
+        {form.role === 'SM' && (
+          <Field
+            label="Reports to RSH"
+            htmlFor="editReportsTo"
+            hint="Required. This RSH confirms the Sales Manager’s complaints."
+          >
+            <PersonPicker
+              id="editReportsTo"
+              people={rshPeople.filter((person) => person.id !== editing?.id)}
+              value={form.reportsToUserId}
+              onChange={(reportsToUserId) => setForm({ ...form, reportsToUserId })}
+              placeholder="Type an RSH name"
+              required
+            />
+          </Field>
+        )}
 
         <Field label="Department" htmlFor="editDepartment">
           <select

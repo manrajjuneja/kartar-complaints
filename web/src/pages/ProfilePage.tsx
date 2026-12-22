@@ -17,7 +17,11 @@ export function ProfilePage() {
     ? 'Super administrator'
     : user.isAdmin
       ? 'Administrator'
-      : 'Team member';
+      : user.isSm
+        ? 'Sales Manager'
+        : user.isRsh
+          ? 'RSH'
+          : 'Team member';
 
   return (
     <div className="stack stack--loose">
@@ -30,6 +34,11 @@ export function ProfilePage() {
               {roleLabel}
               {user.departmentName ? ` \u00b7 ${user.departmentName}` : ''}
             </div>
+            {user.isSm && user.reportsToName ? (
+              <div className="text-small text-muted" style={{ marginTop: 2 }}>
+                Reports to {user.reportsToName}
+              </div>
+            ) : null}
             <div className="text-small text-muted" style={{ marginTop: 2 }}>@{user.username}</div>
           </div>
         </div>
