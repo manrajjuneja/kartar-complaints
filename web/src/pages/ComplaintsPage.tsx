@@ -46,7 +46,10 @@ export function ComplaintsPage() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    setParams(next);
+    // Replace so typing/filter changes do not stack history entries; back
+    // leaves the list (or the prior page) in one step instead of undoing
+    // each keystroke. The URL stays shareable via replaceState.
+    setParams(next, { replace: true });
   }
 
   return (
