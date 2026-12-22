@@ -19,7 +19,7 @@ const NA = 'N/A';
 
 /** Patterns used to flag leftover size text in product names (seed / retest). */
 const SIZE_IN_NAME_RE =
-  /\d+(?:\.\d+)?\s*mm|\d+\s*[xX]\s*\d+|\bSIZE\s+\d+|\d+(?:\.\d+)?\s*kg\b/i;
+  /\d+(?:\.\d+)?\s*mm|\d+\s*[xX]\s*\d+|\bSIZE\s+\d+|\d+(?:\.\d+)?\s*kg\b|\d+(?:\.\d+)?\s*mtr?s?\.?\b|\d+(?:\.\d+)?\s*mts\b/i;
 
 function fmtSize(size, unit) {
   const u = String(unit).toUpperCase();
@@ -59,6 +59,7 @@ function tidyName(name) {
   return String(name)
     .replace(/\s+/g, ' ')
     .replace(/\s+,/g, ',')
+    .replace(/\.\s*\(/g, ' (')
     .replace(/\(\s+/g, '(')
     .replace(/\s+\)/g, ')')
     .replace(/[,\s.\-/]+$/g, '')
@@ -128,6 +129,32 @@ function stripSize(code, name) {
     take(`${match.groups.head} ${match.groups.tail}`, size || fmtSize(match.groups.a, 'MM'));
   }
 
+  // 5b) Parenthetical hose-box capacity: (FOR TWO 15MTR HOSES) / (FOR 15MTR HOSE) / (For One 15mts Hose)
+  match = cleaned.match(
+    /^(?<head>.*?)\(\s*(?<prefix>FOR\s+(?:TWO|ONE)\s+)\d+(?:\.\d+)?\s*(?:MTR?S?\.?|MTS)\s+(?<hose>HOSES?)\s*\)(?<tail>.*)$/i
+  );
+  if (match?.groups) {
+    take(
+      `${match.groups.head}(${match.groups.prefix}${match.groups.hose})${match.groups.tail}`,
+      size
+    );
+  } else {
+    match = cleaned.match(
+      /^(?<head>.*?)\(\s*FOR\s+\d+(?:\.\d+)?\s*(?:MTR?S?\.?|MTS)\s+HOSE\s*\)(?<tail>.*)$/i
+    );
+    if (match?.groups) {
+      take(`${match.groups.head}${match.groups.tail}`, size);
+    }
+  }
+
+  // 5c) Hose / pipe length in metres: "30 MTR", "20MTR", "15 MTR LONG", "40 Mtr.", "15mts", "30MTS LENGTH"
+  match = cleaned.match(
+    /^(?<head>.*?)\b(?<a>\d+(?:\.\d+)?)\s*(?:MTR?S?\.?|MTS)\b\.?\s*(?:LONG|LENGTH)?\b(?<tail>.*)$/i
+  );
+  if (match?.groups) {
+    take(`${match.groups.head}${match.groups.tail}`, size || fmtSize(match.groups.a, 'MTR'));
+  }
+
   // 6) Leading diameter after brand: KARTAR 63MM (CP) …
   match = cleaned.match(/^(?<brand>KARTAR)\s+(?<a>\d+(?:\.\d+)?)\s*MM\b(?<rest>\s*.*)$/i);
   if (match?.groups) {
@@ -194,13 +221,14 @@ function stripSize(code, name) {
     );
   }
 
-  // 12) Any remaining mm / NxN / SIZE N tokens — strip without inventing a size when unsure.
+  // 12) Any remaining mm / NxN / SIZE N / MTR tokens — strip without inventing a size when unsure.
   if (SIZE_IN_NAME_RE.test(cleaned)) {
     let scrubbed = cleaned;
     scrubbed = scrubbed.replace(/\b(?:FOR\s+)?SIZE\s+\d+(?:\.\d+)?\s*(?:MM|KG|LTR)\b/gi, ' ');
     scrubbed = scrubbed.replace(/\b\d+(?:\.\d+)?\s*mmx?(?:\s*\d+(?:\.\d+)?\s*mm)?\b/gi, ' ');
     scrubbed = scrubbed.replace(/\b\d+\s*[xX]\s*\d+(?:\s*(?:CM|M))?\b/g, ' ');
     scrubbed = scrubbed.replace(/\b\d+(?:\.\d+)?\s*kg\b/gi, ' ');
+    scrubbed = scrubbed.replace(/\b\d+(?:\.\d+)?\s*(?:MTR?S?\.?|MTS)\b\.?\s*(?:LONG|LENGTH)?\b/gi, ' ');
     take(scrubbed, size);
   }
 

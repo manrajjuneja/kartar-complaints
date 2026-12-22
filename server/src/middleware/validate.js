@@ -197,7 +197,13 @@ function validateObject(schema, source, location) {
   const output = {};
   for (const [field, validator] of Object.entries(schema)) {
     try {
-      output[field] = validator(source ? source[field] : undefined, field);
+      const hasKey = source != null && Object.prototype.hasOwnProperty.call(source, field);
+      const value = validator(hasKey ? source[field] : undefined, field);
+      // Omit optional fields the client did not send. Validators return null for
+      // missing optionals; including those nulls made PATCH treat "unset" as
+      // "clear" and wipe NOT NULL columns (e.g. dealer_name). Defaults still apply.
+      if (!hasKey && (value === null || value === undefined)) continue;
+      output[field] = value;
     } catch (error) {
       if (error instanceof ApiError && error.details) {
         error.details.in = location;
